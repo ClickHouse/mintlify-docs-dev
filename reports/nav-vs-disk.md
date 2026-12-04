@@ -1,10 +1,10 @@
-# Navigation vs disk (en, generated 2026-09-06)
+# Navigation vs disk (en, generated 2026-12-04)
 
-- Tabs: 5; pages referenced by navigation: 2732; pages on disk in content sections: 2680.
+- Tabs: 5; pages referenced by navigation: 2651; pages on disk in content sections: 2639.
 - Navigation entries without a file: 0.
-- Files not referenced by navigation (orphans, still built and reachable by URL): 14.
-- Groups whose authored order differs from alphabetical disk order: 217.
-- Navigation constructs skipped by the generator: 0.
+- Files not referenced by navigation (orphans, still built and reachable by URL): 54.
+- Groups whose authored order differs from alphabetical disk order: 206.
+- Navigation constructs skipped by the generator: 11.
 
 ## Navigation entries without a file
 
@@ -16,8 +16,48 @@
 - clickstack/managed-onboarding/monitoring-kubernetes
 - clickstack/managed-onboarding/setting-up-your-opentelemetry-collector
 - clickstack/managed-onboarding/tuning-clickstack-schema
+- concepts/features/interfaces/odbc/index
+- integrations/connectors/data-ingestion/etl-tools/dbt/features-and-configurations
+- integrations/connectors/data-ingestion/etl-tools/dbt/guides
+- integrations/connectors/data-ingestion/etl-tools/dbt/index
+- integrations/connectors/data-ingestion/etl-tools/dbt/materialization-materialized-view
+- integrations/connectors/data-ingestion/etl-tools/dbt/materializations
+- integrations/language-clients/cpp/index
+- integrations/language-clients/csharp/overview
+- integrations/language-clients/go/clickhouse-api
+- integrations/language-clients/go/config-reference
+- integrations/language-clients/go/configuration
+- integrations/language-clients/go/data-types
+- integrations/language-clients/go/database-sql-api
+- integrations/language-clients/go/index
+- integrations/language-clients/java/client
+- integrations/language-clients/java/date-time-guide
+- integrations/language-clients/java/index
+- integrations/language-clients/java/jdbc
+- integrations/language-clients/java/r2dbc
+- integrations/language-clients/js/index
+- integrations/language-clients/python/additional-options
+- integrations/language-clients/python/advanced-inserting
+- integrations/language-clients/python/advanced-querying
+- integrations/language-clients/python/advanced-usage
+- integrations/language-clients/python/driver-api
+- integrations/language-clients/python/index
+- integrations/language-clients/python/rust-codec
+- integrations/language-clients/python/sqlalchemy
 - integrations/language-clients/rust/index
-- products/clickhouse-private/.github/pull_request_template
+- products/kubernetes-operator/guides/configuration
+- products/kubernetes-operator/guides/introduction
+- products/kubernetes-operator/guides/kubernetes-events
+- products/kubernetes-operator/guides/monitoring
+- products/kubernetes-operator/guides/network-policies
+- products/kubernetes-operator/guides/scaling
+- products/kubernetes-operator/guides/storage
+- products/kubernetes-operator/guides/tls
+- products/kubernetes-operator/install/helm
+- products/kubernetes-operator/install/kubectl
+- products/kubernetes-operator/install/olm
+- products/kubernetes-operator/overview
+- products/kubernetes-operator/reference/api-reference
 - reference/AGENTS
 - reference/settings/formats
 - reference/settings/merge-tree-settings
@@ -145,11 +185,6 @@
 - Solutions > ClickHouse Cloud > Billing > Marketplace: 8 pages, authored order differs from alphabetical
 - Solutions > ClickHouse Cloud > Billing > ClickPipes: 3 pages, authored order differs from alphabetical
 - Solutions > ClickHouse Cloud > Billing: 6 pages, authored order differs from alphabetical
-- Solutions > ClickHouse Cloud > ClickHouse Private > Tutorials: 6 pages, authored order differs from alphabetical
-- Solutions > ClickHouse Cloud > ClickHouse Private > How-To Guides: 17 pages, authored order differs from alphabetical
-- Solutions > ClickHouse Cloud > ClickHouse Private > Reference: 8 pages, authored order differs from alphabetical
-- Solutions > ClickHouse Cloud > ClickHouse Private > Explanation: 6 pages, authored order differs from alphabetical
-- Solutions > ClickHouse Cloud > ClickHouse Private: 3 pages, authored order differs from alphabetical
 - Solutions > ClickHouse Managed Postgres > Features: 14 pages, authored order differs from alphabetical
 - Solutions > ClickHouse Managed Postgres > Migrations: 8 pages, authored order differs from alphabetical
 - Solutions > ClickHouse Managed Postgres > Monitoring: 6 pages, authored order differs from alphabetical
@@ -182,8 +217,6 @@
 - Solutions > chDB > Debugging: 4 pages, authored order differs from alphabetical
 - Solutions > chDB > Developer guides: 14 pages, authored order differs from alphabetical
 - Solutions > chDB > Technical reference: 4 pages, authored order differs from alphabetical
-- Solutions > Kubernetes Operator > Install: 3 pages, authored order differs from alphabetical
-- Solutions > Kubernetes Operator > Guides: 8 pages, authored order differs from alphabetical
 - Integrations > Ecosystem: 2 pages, authored order differs from alphabetical
 - Integrations > ClickPipes > ClickPipes for Streaming > Kafka: 6 pages, authored order differs from alphabetical
 - Integrations > ClickPipes > ClickPipes for Streaming > Amazon Kinesis: 2 pages, authored order differs from alphabetical
@@ -203,9 +236,6 @@
 - Integrations > ClickPipes > ClickPipes for CDC > BigQuery: 2 pages, authored order differs from alphabetical
 - Integrations > ClickPipes > Networking: 5 pages, authored order differs from alphabetical
 - Integrations > ClickPipes: 3 pages, authored order differs from alphabetical
-- Integrations > Language clients > Python: 8 pages, authored order differs from alphabetical
-- Integrations > Language clients > Go: 6 pages, authored order differs from alphabetical
-- Integrations > Language clients > Java: 5 pages, authored order differs from alphabetical
 - Integrations > Connectors > Data sources > AWS S3: 3 pages, authored order differs from alphabetical
 - Integrations > Connectors > Data sources > Kafka: 11 pages, authored order differs from alphabetical
 - Integrations > Connectors > Data sources: 11 pages, authored order differs from alphabetical
@@ -214,7 +244,6 @@
 - Integrations > Connectors > Data visualization > Community integrations: 15 pages, authored order differs from alphabetical
 - Integrations > Connectors > Data visualization: 10 pages, authored order differs from alphabetical
 - Integrations > Connectors > Data ingestion > Apache Spark: 4 pages, authored order differs from alphabetical
-- Integrations > Connectors > Data ingestion > dbt: 5 pages, authored order differs from alphabetical
 - Integrations > Connectors > Data ingestion > Streamkap: 2 pages, authored order differs from alphabetical
 - Integrations > Connectors > Data ingestion > Community integrations > Estuary: 3 pages, authored order differs from alphabetical
 - Integrations > Connectors > Data ingestion: 11 pages, authored order differs from alphabetical
@@ -244,3 +273,14 @@
 - Resources > About > About ClickHouse: 3 pages, authored order differs from alphabetical
 
 ## Skipped constructs
+- Database > Concepts > ClickHouse concepts > Interfaces > Drivers and interfaces: sourceRef ClickHouse/clickhouse-odbc omitted by build scope; linked to production
+- Solutions > ClickHouse Cloud: sourceRef ClickHouse/airgap-docs omitted by build scope; linked to production
+- Solutions: sourceRef ClickHouse/clickhouse-operator omitted by build scope; linked to production
+- Integrations > Language clients: sourceRef ClickHouse/clickhouse-js omitted by build scope; linked to production
+- Integrations > Language clients: sourceRef ClickHouse/clickhouse-connect omitted by build scope; linked to production
+- Integrations > Language clients: sourceRef ClickHouse/clickhouse-go omitted by build scope; linked to production
+- Integrations > Language clients: sourceRef ClickHouse/clickhouse-java omitted by build scope; linked to production
+- Integrations > Language clients: sourceRef ClickHouse/clickhouse-cs omitted by build scope; linked to production
+- Integrations > Language clients: sourceRef ClickHouse/clickhouse-rs omitted by build scope; linked to production
+- Integrations > Language clients: sourceRef ClickHouse/clickhouse-cpp omitted by build scope; linked to production
+- Integrations > Connectors > Data ingestion: sourceRef ClickHouse/dbt-clickhouse omitted by build scope; linked to production

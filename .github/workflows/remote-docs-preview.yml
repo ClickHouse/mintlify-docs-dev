@@ -69,6 +69,23 @@ jobs:
           DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
           SOURCE_REPOSITORY: ${{ inputs.source_repository }}
         run: |
+          allowed_source_repositories=(
+            ClickHouse/airgap-docs
+            ClickHouse/clickhouse-connect
+            ClickHouse/clickhouse-go
+            ClickHouse/clickhouse-java
+            ClickHouse/clickhouse-js
+            ClickHouse/clickhouse-rs
+            ClickHouse/clickhouse-cs
+            ClickHouse/clickhouse-cpp
+            ClickHouse/clickhouse-odbc
+            ClickHouse/dbt-clickhouse
+            ClickHouse/clickhouse-operator
+          )
+          if [[ ! " ${allowed_source_repositories[*]} " =~ " $SOURCE_REPOSITORY " ]]; then
+            echo "Source repository is not allowed to request a remote documentation preview: $SOURCE_REPOSITORY" >&2
+            exit 1
+          fi
           if [[ "$GITHUB_REF_NAME" != "$DEFAULT_BRANCH" ]]; then
             echo "Run this workflow from the calling repository's default branch." >&2
             exit 1
@@ -329,6 +346,7 @@ jobs:
                   DOCS_LOCALES: "none",
                   DOCS_AVAILABLE_LOCALES: "all",
                   DOCS_REMOTES: "all",
+                  DOCS_REMOTE_SWAP: "1",
                   DOCS_REMOTE_NAME: $remote_name,
                   DOCS_REMOTE_REPOSITORY: $remote_repository,
                   DOCS_REMOTE_SOURCE_REPOSITORY: $source_repository,
