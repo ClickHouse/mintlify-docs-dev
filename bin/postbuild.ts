@@ -1,15 +1,10 @@
 // Post-build pipeline (runs as `pnpm postbuild`):
 //  1. rewrite any stray site-root URLs under /docs,
-//  2. generate `__redirects` next to the site,
-//  3. nest the site under <outDir>/docs so asset paths equal request paths.
+//  2. nest the site under <outDir>/docs so asset paths equal request paths.
 // Honours DOCS_OUT_DIR like astro.config.ts.
 //
-// Entries that stay at the output root instead of moving under /docs:
-// `__redirects` (imported by the Worker), `.assetsignore`, and the files
-// Nimbus 0.17+ writes for the origin root: `_headers` (Workers static assets
-// only honour it at the asset root) and `.well-known/` (agent discovery
-// documents advertised at https://clickhouse.com/.well-known/...; the website
-// Worker must forward those paths here for them to be reachable).
+// `.well-known/` stays at the output root so agent-discovery documents remain
+// available at https://clickhouse.com/.well-known/....
 import fs from "node:fs";
 import path from "node:path";
 import { execFileSync } from "node:child_process";
@@ -19,7 +14,7 @@ import { localeRouteName } from "../src/util/locales.ts";
 const root = process.cwd();
 const outDir = path.resolve(root, process.env.DOCS_OUT_DIR ?? "dist");
 const nested = path.join(outDir, "docs");
-const ROOT_ENTRIES = new Set(["__redirects", ".assetsignore", "_headers", ".well-known"]);
+const ROOT_ENTRIES = new Set([".well-known"]);
 const topLevelSiteEntries = fs.existsSync(outDir)
   ? fs.readdirSync(outDir).filter((name) => !ROOT_ENTRIES.has(name))
   : [];
@@ -32,35 +27,11 @@ if (alreadyNested) {
   // 1. stray URL rebase
   execFileSync(process.execPath, [path.join(root, "bin/postbuild-rebase.ts"), outDir], { stdio: "inherit" });
 
-  // 3. nest under /docs (everything except the root entries above)
+  // 2. nest under /docs (everything except the root entries above)
   fs.mkdirSync(nested, { recursive: true });
   for (const name of fs.readdirSync(outDir)) {
     if (name === "docs" || ROOT_ENTRIES.has(name)) continue;
     fs.renameSync(path.join(outDir, name), path.join(nested, name));
-  }
-  // 2. redirects at the top level (imported by the Worker; not served as an asset)
-  execFileSync(process.execPath, [path.join(root, "bin/gen-redirects.ts"), outDir], { stdio: "inherit" });
-  fs.copyFileSync(path.join(root, ".assetsignore"), path.join(outDir, ".assetsignore"));
-}
-
-// Workers static assets: 25 MiB per file, 100k files per version. Agent corpora
-// target 24 MiB and split recursively, while this remains a final guard for all
-// generated assets. Vercel does not share the per-file limit.
-if (process.env.VERCEL !== "1") {
-  const limit = 25 * 1024 * 1024;
-  const oversized: string[] = [];
-  (function scan(dir: string) {
-    for (const e of fs.readdirSync(dir, { withFileTypes: true })) {
-      const p = path.join(dir, e.name);
-      if (e.isDirectory()) scan(p);
-      else if (fs.statSync(p).size > limit) {
-        oversized.push(`${path.relative(outDir, p)} (${(fs.statSync(p).size / 1048576).toFixed(1)} MB)`);
-      }
-    }
-  })(outDir);
-  if (oversized.length) {
-    console.error(`postbuild: ${oversized.length} file(s) exceed the 25 MiB Workers asset limit:\n  ${oversized.join("\n  ")}`);
-    process.exitCode = 1;
   }
 }
 
@@ -228,7 +199,5 @@ const outputFiles = collectFiles(outDir);
 printOutputReport(outputFiles);
 const files = outputFiles.length;
 console.log(
-  process.env.VERCEL === "1"
-    ? `postbuild: site nested under ${path.relative(root, nested)}; ${files} files total`
-    : `postbuild: site nested under ${path.relative(root, nested)}; ${files} files total (Workers static-asset limit: 100,000)`,
+  `postbuild: site nested under ${path.relative(root, nested)}; ${files} files total`,
 );

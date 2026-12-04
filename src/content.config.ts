@@ -78,8 +78,7 @@ const docsPattern = previewRemote
  */
 export function pathId({ entry }: { entry: string }): string {
   // Mintlify serves `folder/index.mdx` at both `/folder` and `/folder/index`;
-  // its sitemap canonical is `/folder`, so that is the page id here and
-  // `/folder/index` becomes a redirect (bin/gen-redirects.ts). The root
+  // its sitemap canonical is `/folder`, so that is the page id here. The root
   // `index.mdx` keeps the id `index`, which Nimbus expects.
   const id = entry.replace(/\.(mdx?|md)$/i, "");
   return id === "index" ? id : id.replace(/\/index$/, "");
