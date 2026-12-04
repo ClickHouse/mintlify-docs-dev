@@ -102,8 +102,11 @@ function navigationIndex(items: ConfigItem[]): NavigationIndex {
   const locations = new Map<string, NavigationLocation>();
   tabs.forEach((tab, tabIndex) => {
     const tabLocation = { tabIndex, railItems: tab.items, railPath: [] };
-    for (const link of internalLinks(tab.items))
-      locations.set(link, tabLocation);
+    for (const link of internalLinks(tab.items)) {
+      // A product may be shown in more than one menu section. Preserve the
+      // first (full) navigation tree instead of replacing it with a shortcut.
+      if (!locations.has(link)) locations.set(link, tabLocation);
+    }
 
     const topGroups = tab.items.filter(
       (item): item is ConfigGroup => "items" in item,
@@ -325,7 +328,7 @@ export function mobileSectionsFromConfig(
   if (!location || location.tabIndex === 0) return [];
   const tab = index.tabs[location.tabIndex];
   const groups =
-    location.tabIndex === 2
+    location.tabIndex === 1 || location.tabIndex === 2
       ? tab.items.flatMap((item) => ("items" in item ? item.items : [item]))
       : tab.items;
   const destination = (item: ConfigItem): string | undefined => {
