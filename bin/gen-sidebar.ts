@@ -358,6 +358,26 @@ type NimbusItem =
       icon?: string;
     };
 
+type NimbusGroup = Extract<NimbusItem, { items: NimbusItem[] }>;
+
+function preserveGroupPresentation(
+  group: NimbusGroup,
+  source: Obj,
+): NimbusGroup {
+  group.collapsed =
+    typeof source.expanded === "boolean" ? !source.expanded : true;
+  if (typeof source.icon === "string") group.icon = source.icon;
+  if (typeof source.root === "string") {
+    group.segment = pageLink(source.root);
+    // The root's own page, when it exists, is where the label links.
+    const rootPage = pageInfo(source.root + "/index").exists
+      ? source.root + "/index"
+      : source.root;
+    if (pageInfo(rootPage).exists) group.landing = pageLink(rootPage);
+  }
+  return group;
+}
+
 function convertPages(pages: Json[], groupPath: string): NimbusItem[] {
   const out: NimbusItem[] = [];
   const stringPages: string[] = [];
@@ -551,24 +571,11 @@ function convertGroup(g: Obj, parentPath: string): NimbusItem {
     : convertPages(sourcePages, groupPath);
   // Preserve Mintlify's authored initial disclosure state. Collapsed groups
   // still load lazily, while expanded groups reproduce the live rail.
-  const group: NimbusItem = {
+  const group: NimbusGroup = {
     label,
     items,
-    collapsed: typeof g.expanded === "boolean" ? !g.expanded : true,
-    icon: typeof g.icon === "string" ? g.icon : undefined,
   };
-  if (typeof g.root === "string") {
-    (group as { segment?: string; landing?: string }).segment = pageLink(
-      g.root,
-    );
-    // The root's own page, when it exists, is where the label links.
-    const rootPage = pageInfo(g.root + "/index").exists
-      ? g.root + "/index"
-      : g.root;
-    if (pageInfo(rootPage).exists)
-      (group as { landing?: string }).landing = pageLink(rootPage);
-  }
-  return group;
+  return preserveGroupPresentation(group, g);
 }
 
 function convertMenu(menu: Obj[], tabPath: string): NimbusItem[] {
@@ -590,6 +597,10 @@ function convertMenu(menu: Obj[], tabPath: string): NimbusItem[] {
     }
     if (typeof m.href === "string") {
       push({ label, link: configuredLink(m.href) });
+      continue;
+    }
+    if (typeof m.group === "string") {
+      push(convertGroup(m, tabPath));
       continue;
     }
     if (Array.isArray(m.dropdowns)) {
@@ -617,13 +628,17 @@ function convertMenu(menu: Obj[], tabPath: string): NimbusItem[] {
       continue;
     }
     if (Array.isArray(m.groups)) {
-      push({
-        label,
-        items: (m.groups as Obj[]).flatMap((g) =>
-          convertGroupEntries(g, `${tabPath} > ${label}`),
+      push(
+        preserveGroupPresentation(
+          {
+            label,
+            items: (m.groups as Obj[]).flatMap((g) =>
+              convertGroupEntries(g, `${tabPath} > ${label}`),
+            ),
+          },
+          m,
         ),
-        collapsed: true,
-      });
+      );
       continue;
     }
     skipped.push(`${tabPath}: menu item ${JSON.stringify(m).slice(0, 120)}`);

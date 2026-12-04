@@ -38,7 +38,7 @@ const stateDir = path.join(root, ".remote");
 const usePrefetchedRemotes = process.env.DOCS_REMOTES_PREFETCHED === "1";
 // Local development deliberately keeps the committed copies that are still
 // needed by Mintlify and translations. Vercel deployments opt in explicitly.
-const swapTrackedMounts = process.env.DOCS_REMOTES_SWAP === "1";
+const swapTrackedMounts = process.env.DOCS_REMOTE_SWAP === "1";
 const vercelTarget = (
   process.env.VERCEL_TARGET_ENV ??
   process.env.VERCEL_ENV ??
