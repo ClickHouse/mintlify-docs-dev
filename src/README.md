@@ -7,33 +7,34 @@ Mintlify-flavoured MDX build (see `src/plugins/vite-mintlify-snippets.ts` and
 
 ## Commands (run in `docs/`)
 
-| Command | What it does |
-|---|---|
-| `pnpm install` | Node 24, pnpm 10. |
-| `pnpm build` | Fetches registered sources, builds the selected locale scope, rebases URLs, and nests the site under `dist/docs`. |
-| `pnpm run build:vercel` | Fetches registered sources using Vercel Connect where required, removes the deployment OIDC identity, and builds the English, translations, or legacy combined Vercel artifact selected by `DOCS_DEPLOY_TARGET`. |
-| `pnpm dev` | Astro dev server (`/docs/...`). |
-| `pnpm check:mdx` | Compiles every MDX file with Sätteri and reports undefined components; seconds, no build. |
-| `pnpm measure` | Page weight, anchor parity, base-path check, URL parity vs the live Mintlify sitemap (needs a nested build in `$DOCS_OUT_DIR`). |
-| `node bin/fetch-remotes.ts` | Pulls remote-repo docs (`remotes.json`) into their mount directories. |
-| `pnpm exec nimbus-docs outdated` | Compares `nimbus.json` against the Nimbus registry; run before bumping `@cloudflare/nimbus-docs`. Starter-file drift stays unavailable until `templatesTag` is set in `nimbus.json`. |
+| Command                          | What it does                                                                                                                                                                                                     |
+| -------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `pnpm install`                   | Node 24, pnpm 10.                                                                                                                                                                                                |
+| `pnpm build`                     | Fetches registered sources, builds the selected locale scope, rebases URLs, and nests the site under `dist/docs`.                                                                                                |
+| `pnpm run build:vercel`          | Fetches registered sources using Vercel Connect where required, removes the deployment OIDC identity, and builds the English, translations, or legacy combined Vercel artifact selected by `DOCS_DEPLOY_TARGET`. |
+| `pnpm dev`                       | Astro dev server (`/docs/...`).                                                                                                                                                                                  |
+| `pnpm check:mdx`                 | Compiles every MDX file with Sätteri and reports undefined components; seconds, no build.                                                                                                                        |
+| `pnpm measure`                   | Page weight, anchor parity, base-path check, URL parity vs the live Mintlify sitemap (needs a nested build in `$DOCS_OUT_DIR`).                                                                                  |
+| `node bin/fetch-remotes.ts`      | Pulls remote-repo docs (`remotes.json`) into their mount directories.                                                                                                                                            |
+| `pnpm exec nimbus-docs outdated` | Compares `nimbus.json` against the Nimbus registry; run before bumping `@cloudflare/nimbus-docs`. Starter-file drift stays unavailable until `templatesTag` is set in `nimbus.json`.                             |
 
 ## Environment variables
 
-| Variable | Effect |
-|---|---|
-| `DOCS_DEPLOY_TARGET` | Vercel artifact to assemble: `english`, `translations`, or the backward-compatible `combined` default. |
-| `DOCS_INCLUDE` | Comma-separated globs restricting the English collection (spikes, scoped previews). |
-| `DOCS_LOCALE` | A singular locale build (`en`, `es`, `pt-BR`, and so on); normally set only by the Vercel shard orchestrator. |
-| `DOCS_LOCALES` | Translations included in a `translations` or legacy `combined` artifact: `none`, `all`, or a comma-separated list such as `es,fr`. The translations project uses `all`. |
-| `DOCS_REMOTES` | Registered remote-source scope: `none` for an ordinary base-repository preview and `all` for source previews, production, and a base preview carrying `docs-preview-show-remotes`. |
+| Variable                                                        | Effect                                                                                                                                                                                                                                              |
+| --------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `DOCS_DEPLOY_TARGET`                                            | Vercel artifact to assemble: `english`, `translations`, or the backward-compatible `combined` default.                                                                                                                                              |
+| `DOCS_INCLUDE`                                                  | Comma-separated globs restricting the English collection (spikes, scoped previews).                                                                                                                                                                 |
+| `DOCS_LOCALE`                                                   | A singular locale build (`en`, `es`, `pt-BR`, and so on); normally set only by the Vercel shard orchestrator.                                                                                                                                       |
+| `DOCS_LOCALES`                                                  | Translations included in a `translations` or legacy `combined` artifact: `none`, `all`, or a comma-separated list such as `es,fr`. The translations project uses `all`.                                                                             |
+| `DOCS_REMOTES`                                                  | Registered remote-source scope: `none` for an ordinary base-repository preview and `all` for source previews, production, and a base preview carrying `docs-preview-show-remotes`.                                                                  |
 | `DOCS_REMOTE_NAME`, `DOCS_REMOTE_REPOSITORY`, `DOCS_REMOTE_REF` | CI-only tuple selecting one registered remote at an immutable commit for an English source pull-request preview. Required for that `connect-preview` mode; a trusted base preview with `docs-preview-show-remotes` instead uses `DOCS_REMOTES=all`. |
-| `DOCS_REMOTE_SOURCE_REPOSITORY` | CI-derived PR-head repository, retained only for preview attribution and edit links. It defaults to the registered repository. |
-| `DOCS_REMOTE_PULL_REQUEST_REF` | CI-only base-repository PR ref (`refs/pull/<number>/head`) to fetch and verify against `DOCS_REMOTE_REF`. |
-| `DOCS_REMOTES_PREFETCHED=1` | Requires the remote mounts and fetch-state files supplied by the credentialed CI fetch job. |
-| `DOCS_GITHUB_CONNECTOR` | Vercel Connect GitHub connector UID, for example `github/clickhouse-docs`. Configure it only for `production` and the `connect-preview` Custom Environment. |
-| `DOCS_OUT_DIR`, `DOCS_CACHE_DIR` | Isolated output and cache directories. Vercel uses one persistent Astro cache per deployment target and locale under `node_modules/.astro/`. |
-| `NODE_OPTIONS=--max-old-space-size=8192` | Recommended for full builds. Locale processes run sequentially, so memory is bounded to one content tree at a time. |
+| `DOCS_REMOTE_SOURCE_REPOSITORY`                                 | CI-derived PR-head repository, retained only for preview attribution and edit links. It defaults to the registered repository.                                                                                                                      |
+| `DOCS_REMOTE_PULL_REQUEST_REF`                                  | CI-only base-repository PR ref (`refs/pull/<number>/head`) to fetch and verify against `DOCS_REMOTE_REF`.                                                                                                                                           |
+| `DOCS_REMOTES_PREFETCHED=1`                                     | Requires the remote mounts and fetch-state files supplied by the credentialed CI fetch job.                                                                                                                                                         |
+| `DOCS_REMOTE_SWAP=1`                                            | Explicitly replaces tracked remote mounts with fetched content. Set only in Vercel deployment payloads; local development keeps committed copies intact and stages fetched content under `.remote/mounts/`.                                         |
+| `DOCS_GITHUB_CONNECTOR`                                         | Vercel Connect GitHub connector UID, for example `github/clickhouse-docs`. Configure it only for `production` and the `connect-preview` Custom Environment.                                                                                         |
+| `DOCS_OUT_DIR`, `DOCS_CACHE_DIR`                                | Isolated output and cache directories. Vercel uses one persistent Astro cache per deployment target and locale under `node_modules/.astro/`.                                                                                                        |
+| `NODE_OPTIONS=--max-old-space-size=8192`                        | Recommended for full builds. Locale processes run sequentially, so memory is bounded to one content tree at a time.                                                                                                                                 |
 
 ## Layout
 
@@ -48,7 +49,8 @@ Mintlify-flavoured MDX build (see `src/plugins/vite-mintlify-snippets.ts` and
 - `src/generated/` (gitignored): sidebar items, import index, island wrappers.
 
 Production source topology lives only in `remotes.json`; production fetches each
-registered repository from `main`. Remote CI supplies the registered name,
+registered repository from its configured production branch (`main` unless the
+source still uses another default branch). Remote CI supplies the registered name,
 repository, and exceptional immutable SHA only when requesting a preview.
 
 Remote repositories create previews through

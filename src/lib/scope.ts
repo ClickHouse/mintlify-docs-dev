@@ -22,7 +22,16 @@
 import fs from "node:fs";
 import path from "node:path";
 
-export const ALL_LOCALES = ["ar", "es", "fr", "ja", "ko", "pt-BR", "ru", "zh"] as const;
+export const ALL_LOCALES = [
+  "ar",
+  "es",
+  "fr",
+  "ja",
+  "ko",
+  "pt-BR",
+  "ru",
+  "zh",
+] as const;
 export type Locale = (typeof ALL_LOCALES)[number];
 export type BuildLocale = "en" | Locale;
 export type DeployTarget = "combined" | "english" | "translations";
@@ -76,7 +85,9 @@ function parseLocale(value: unknown, source: string): BuildLocale {
   }
   const requested = value.trim().toLowerCase();
   if (requested === "en") return "en";
-  const locale = ALL_LOCALES.find((candidate) => candidate.toLowerCase() === requested);
+  const locale = ALL_LOCALES.find(
+    (candidate) => candidate.toLowerCase() === requested,
+  );
   if (!locale) {
     throw new Error(`${source} must be one of: en, ${ALL_LOCALES.join(", ")}`);
   }
@@ -85,7 +96,9 @@ function parseLocale(value: unknown, source: string): BuildLocale {
 
 function parseLocales(value: unknown, source: string): Locale[] {
   if (typeof value !== "string" || !value.trim()) {
-    throw new Error(`${source} must be none, all, or a comma-separated locale list`);
+    throw new Error(
+      `${source} must be none, all, or a comma-separated locale list`,
+    );
   }
 
   const requested = value.trim().toLowerCase();
@@ -95,7 +108,9 @@ function parseLocales(value: unknown, source: string): Locale[] {
   const selected = new Set<Locale>();
   for (const entry of value.split(",")) {
     const normalized = entry.trim().toLowerCase();
-    const locale = ALL_LOCALES.find((candidate) => candidate.toLowerCase() === normalized);
+    const locale = ALL_LOCALES.find(
+      (candidate) => candidate.toLowerCase() === normalized,
+    );
     if (!locale) {
       throw new Error(`${source} must contain only: ${ALL_LOCALES.join(", ")}`);
     }
@@ -104,35 +119,84 @@ function parseLocales(value: unknown, source: string): Locale[] {
   return ALL_LOCALES.filter((locale) => selected.has(locale));
 }
 
-function parseRemotePreview(value: unknown, source: string): RemotePreview | undefined {
+function parseRemotePreview(
+  value: unknown,
+  source: string,
+): RemotePreview | undefined {
   if (value === undefined) return undefined;
   if (!value || typeof value !== "object" || Array.isArray(value)) {
     throw new Error(`${source} must contain name, repository and ref`);
   }
   const candidate = value as Record<string, unknown>;
   const name = typeof candidate.name === "string" ? candidate.name.trim() : "";
-  const repository = typeof candidate.repository === "string" ? candidate.repository.trim() : "";
-  const sourceRepository = typeof candidate.sourceRepository === "string"
-    ? candidate.sourceRepository.trim()
-    : repository;
-  const pullRequestRef = typeof candidate.pullRequestRef === "string"
-    ? candidate.pullRequestRef.trim()
-    : "";
-  const ref = typeof candidate.ref === "string" ? candidate.ref.trim().toLowerCase() : "";
+  const repository =
+    typeof candidate.repository === "string" ? candidate.repository.trim() : "";
+  const sourceRepository =
+    typeof candidate.sourceRepository === "string"
+      ? candidate.sourceRepository.trim()
+      : repository;
+  const pullRequestRef =
+    typeof candidate.pullRequestRef === "string"
+      ? candidate.pullRequestRef.trim()
+      : "";
+  const ref =
+    typeof candidate.ref === "string" ? candidate.ref.trim().toLowerCase() : "";
   if (!name || !repository || !sourceRepository || !ref) {
-    throw new Error(`${source} must contain non-empty name, repository and ref values`);
+    throw new Error(
+      `${source} must contain non-empty name, repository and ref values`,
+    );
   }
   const repositoryPattern = /^[A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+$/;
-  if (!repositoryPattern.test(repository) || !repositoryPattern.test(sourceRepository)) {
+  if (
+    !repositoryPattern.test(repository) ||
+    !repositoryPattern.test(sourceRepository)
+  ) {
     throw new Error(`${source} repositories must use the owner/name form`);
   }
   if (!/^[0-9a-f]{40}$/.test(ref)) {
-    throw new Error(`${source}.ref must be an immutable 40-character commit SHA`);
+    throw new Error(
+      `${source}.ref must be an immutable 40-character commit SHA`,
+    );
   }
-  if (pullRequestRef && !/^refs\/pull\/[1-9][0-9]*\/head$/.test(pullRequestRef)) {
-    throw new Error(`${source}.pullRequestRef must use the refs/pull/<number>/head form`);
+  if (
+    pullRequestRef &&
+    !/^refs\/pull\/[1-9][0-9]*\/head$/.test(pullRequestRef)
+  ) {
+    throw new Error(
+      `${source}.pullRequestRef must use the refs/pull/<number>/head form`,
+    );
   }
-  return { name, repository, sourceRepository, pullRequestRef: pullRequestRef || undefined, ref };
+  return {
+    name,
+    repository,
+    sourceRepository,
+    pullRequestRef: pullRequestRef || undefined,
+    ref,
+  };
+}
+
+function assertRegisteredRemote(
+  root: string,
+  remotePreview: RemotePreview | undefined,
+): void {
+  if (!remotePreview) return;
+  const manifestPath = path.join(root, "remotes.json");
+  const manifest = JSON.parse(fs.readFileSync(manifestPath, "utf8")) as {
+    remotes?: Array<{ name?: unknown; repo?: unknown }>;
+  };
+  const registered = manifest.remotes?.find(
+    (remote) => remote.name === remotePreview.name,
+  );
+  if (!registered || typeof registered.repo !== "string") {
+    throw new Error(
+      `remote preview names unknown remote "${remotePreview.name}"`,
+    );
+  }
+  if (registered.repo !== remotePreview.repository) {
+    throw new Error(
+      `remote preview repository "${remotePreview.repository}" is not registered for remote "${remotePreview.name}"`,
+    );
+  }
 }
 
 function parseReference(value: unknown, source: string): boolean {
@@ -188,13 +252,19 @@ export function readScope(root = process.cwd()): BuildScope {
   const envAvailableLocales = (process.env.DOCS_AVAILABLE_LOCALES ?? "").trim();
   const envEmitEnglish = (process.env.DOCS_EMIT_ENGLISH ?? "").trim();
   const envLoadEnglish = (process.env.DOCS_LOAD_ENGLISH ?? "").trim();
-  const envEmitLocaleFallbacks = (process.env.DOCS_EMIT_LOCALE_FALLBACKS ?? "").trim();
+  const envEmitLocaleFallbacks = (
+    process.env.DOCS_EMIT_LOCALE_FALLBACKS ?? ""
+  ).trim();
   const envRemotes = (process.env.DOCS_REMOTES ?? "").trim();
   const envReference = (process.env.DOCS_REFERENCE ?? "").trim().toLowerCase();
   const envRemoteName = (process.env.DOCS_REMOTE_NAME ?? "").trim();
   const envRemoteRepository = (process.env.DOCS_REMOTE_REPOSITORY ?? "").trim();
-  const envRemoteSourceRepository = (process.env.DOCS_REMOTE_SOURCE_REPOSITORY ?? "").trim();
-  const envRemotePullRequestRef = (process.env.DOCS_REMOTE_PULL_REQUEST_REF ?? "").trim();
+  const envRemoteSourceRepository = (
+    process.env.DOCS_REMOTE_SOURCE_REPOSITORY ?? ""
+  ).trim();
+  const envRemotePullRequestRef = (
+    process.env.DOCS_REMOTE_PULL_REQUEST_REF ?? ""
+  ).trim();
   const envRemoteRef = (process.env.DOCS_REMOTE_REF ?? "").trim();
   const file = path.join(root, ".preview-scope.json");
   const fileScope = fs.existsSync(file)
@@ -205,7 +275,11 @@ export function readScope(root = process.cwd()): BuildScope {
     throw new Error("DOCS_LOCALE and DOCS_LOCALES are mutually exclusive");
   }
 
-  const remoteEnvironmentValues = [envRemoteName, envRemoteRepository, envRemoteRef];
+  const remoteEnvironmentValues = [
+    envRemoteName,
+    envRemoteRepository,
+    envRemoteRef,
+  ];
   const hasRemoteEnvironment = remoteEnvironmentValues.some(Boolean);
   if (hasRemoteEnvironment && !remoteEnvironmentValues.every(Boolean)) {
     throw new Error(
@@ -224,10 +298,15 @@ export function readScope(root = process.cwd()): BuildScope {
   }
 
   let source: BuildScope["source"] = fileScope ? "file" : "default";
-  const vercelTarget = (process.env.VERCEL_TARGET_ENV ?? process.env.VERCEL_ENV ?? "")
+  const vercelTarget = (
+    process.env.VERCEL_TARGET_ENV ??
+    process.env.VERCEL_ENV ??
+    ""
+  )
     .trim()
     .toLowerCase();
-  const isVercelProduction = process.env.VERCEL === "1" && vercelTarget === "production";
+  const isVercelProduction =
+    process.env.VERCEL === "1" && vercelTarget === "production";
   const isBuildShard = process.env.DOCS_BUILD_SHARD === "1";
   const deployTarget = envDeployTarget
     ? parseDeployTarget(envDeployTarget, "DOCS_DEPLOY_TARGET")
@@ -248,10 +327,14 @@ export function readScope(root = process.cwd()): BuildScope {
 
   if (isVercelProduction && !isBuildShard && deployTarget === "combined") {
     if (locale !== "en") {
-      throw new Error("Vercel production builds use DOCS_LOCALES=all, not DOCS_LOCALE");
+      throw new Error(
+        "Vercel production builds use DOCS_LOCALES=all, not DOCS_LOCALE",
+      );
     }
     if (envLocales && locales.length !== ALL_LOCALES.length) {
-      throw new Error("Vercel production builds must include every translation with DOCS_LOCALES=all");
+      throw new Error(
+        "Vercel production builds must include every translation with DOCS_LOCALES=all",
+      );
     }
     locales = [...ALL_LOCALES];
   }
@@ -262,7 +345,9 @@ export function readScope(root = process.cwd()): BuildScope {
     ? parseReference(envEmitEnglish, "DOCS_EMIT_ENGLISH")
     : locale === "en";
   if (!emitEnglish && locale === "en") {
-    throw new Error("DOCS_EMIT_ENGLISH=false requires a non-English DOCS_LOCALE shard");
+    throw new Error(
+      "DOCS_EMIT_ENGLISH=false requires a non-English DOCS_LOCALE shard",
+    );
   }
   const loadEnglish = envLoadEnglish
     ? parseReference(envLoadEnglish, "DOCS_LOAD_ENGLISH")
@@ -274,7 +359,9 @@ export function readScope(root = process.cwd()): BuildScope {
     throw new Error("DOCS_EMIT_ENGLISH=true requires DOCS_LOAD_ENGLISH=true");
   }
   if (emitLocaleFallbacks && !loadEnglish) {
-    throw new Error("DOCS_EMIT_LOCALE_FALLBACKS=true requires DOCS_LOAD_ENGLISH=true");
+    throw new Error(
+      "DOCS_EMIT_LOCALE_FALLBACKS=true requires DOCS_LOAD_ENGLISH=true",
+    );
   }
   const reference = envReference
     ? parseReference(envReference, "DOCS_REFERENCE")
@@ -297,20 +384,30 @@ export function readScope(root = process.cwd()): BuildScope {
         },
         "remote preview environment",
       )
-    : parseRemotePreview(fileScope?.remotePreview, ".preview-scope.json remotePreview");
+    : parseRemotePreview(
+        fileScope?.remotePreview,
+        ".preview-scope.json remotePreview",
+      );
+  assertRegisteredRemote(root, remotePreview);
 
   // connect-preview has two trusted modes: a source-PR preview with one
   // immutable remote tuple, or a base-repository preview that explicitly
   // requests every registered remote through its workflow-controlled scope.
   const showAllRemotesPreview =
     !hasRemoteEnvironment && envRemotes.toLowerCase() === "all";
-  if (vercelTarget === "connect-preview" && !remotePreview && !showAllRemotesPreview) {
+  if (
+    vercelTarget === "connect-preview" &&
+    !remotePreview &&
+    !showAllRemotesPreview
+  ) {
     throw new Error(
       "Vercel connect-preview builds require DOCS_REMOTE_NAME, DOCS_REMOTE_REPOSITORY and DOCS_REMOTE_REF, or DOCS_REMOTES=all",
     );
   }
   if (remotePreview && (locale !== "en" || locales.length > 0)) {
-    throw new Error("Remote pull-request previews are English-only; omit DOCS_LOCALES");
+    throw new Error(
+      "Remote pull-request previews are English-only; omit DOCS_LOCALES",
+    );
   }
   if (remotePreview && !remotes) {
     throw new Error("Remote pull-request previews require DOCS_REMOTES=all");
@@ -321,13 +418,29 @@ export function readScope(root = process.cwd()): BuildScope {
   if (!isBuildShard && deployTarget === "english" && locales.length > 0) {
     throw new Error("DOCS_DEPLOY_TARGET=english requires DOCS_LOCALES=none");
   }
-  if (!isBuildShard && deployTarget === "translations" && locales.length === 0) {
+  if (
+    !isBuildShard &&
+    deployTarget === "translations" &&
+    locales.length === 0
+  ) {
     throw new Error("DOCS_DEPLOY_TARGET=translations requires DOCS_LOCALES");
   }
   if (remotePreview && deployTarget === "translations") {
     throw new Error("Remote pull-request previews cannot target translations");
   }
-  if (envDeployTarget || envLocale || envLocales || envAvailableLocales || envEmitEnglish || envLoadEnglish || envEmitLocaleFallbacks || envRemotes || envReference || hasRemoteEnvironment) source = "env";
+  if (
+    envDeployTarget ||
+    envLocale ||
+    envLocales ||
+    envAvailableLocales ||
+    envEmitEnglish ||
+    envLoadEnglish ||
+    envEmitLocaleFallbacks ||
+    envRemotes ||
+    envReference ||
+    hasRemoteEnvironment
+  )
+    source = "env";
   return {
     deployTarget,
     locale,

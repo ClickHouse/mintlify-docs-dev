@@ -382,6 +382,57 @@ jobs:
             done
           }
 
+          get_vercel_deployment() {
+            local deployment_id="$1"
+            local deployment_label="$2"
+            local vercel_token="$3"
+            local response
+            local attempt
+            local headers_file
+            local status_code
+            local rate_limit_reset
+            local wait_seconds
+
+            headers_file="$(mktemp)"
+
+            # A status poll is observational: a transient GitHub runner to
+            # Vercel network failure must not make the EXIT trap cancel a
+            # deployment that may be healthy or already finishing.
+            for attempt in 1 2 3; do
+              : > "$headers_file"
+              if response="$(
+                curl --silent --show-error --fail-with-body \
+                  --connect-timeout 10 \
+                  --max-time 30 \
+                  --dump-header "$headers_file" \
+                  --header "Authorization: Bearer $vercel_token" \
+                  "https://api.vercel.com/v13/deployments/$deployment_id?teamId=$VERCEL_ORG_ID"
+              )"; then
+                rm -f "$headers_file"
+                printf '%s' "$response"
+                return 0
+              fi
+
+              status_code="$(awk '/^HTTP\// { status = $2 } END { print status }' "$headers_file")"
+              rate_limit_reset="$(awk -F ': *' 'tolower($1) == "x-ratelimit-reset" { value = $2; sub(/\r$/, "", value) } END { print value }' "$headers_file")"
+              if [[ "$status_code" == "429" && "$rate_limit_reset" =~ ^[0-9]+$ ]]; then
+                wait_seconds=$(( rate_limit_reset - $(date +%s) ))
+                if (( wait_seconds > 0 )); then
+                  echo "::warning::$deployment_label Vercel status polling is rate limited; waiting $wait_seconds seconds for the reset." >&2
+                  sleep "$wait_seconds"
+                  continue
+                fi
+              fi
+
+              echo "::warning::Unable to poll $deployment_label Vercel deployment (attempt $attempt of 3)." >&2
+              if (( attempt < 3 )); then
+                sleep 2
+              fi
+            done
+            rm -f "$headers_file"
+            return 1
+          }
+
           finalize_preview_comment() {
             local exit_code=$?
             local cleanup_failed=false
@@ -463,7 +514,8 @@ jobs:
                   DOCS_DEPLOY_TARGET: "english",
                   DOCS_LOCALES: "none",
                   DOCS_AVAILABLE_LOCALES: "all",
-                  DOCS_REMOTES: $remote_scope
+                  DOCS_REMOTES: $remote_scope,
+                  DOCS_REMOTE_SWAP: "1"
                 }},
                 meta: {
                   buildScope: "english-preview",
@@ -583,35 +635,33 @@ jobs:
           # the 60-minute job timeout terminates the runner.
           for _ in {1..330}; do
             if [[ "$english_state" != "🟢 Ready" ]]; then
-              english_response="$(curl --silent --show-error --fail-with-body \
-                --header "Authorization: Bearer $VERCEL_TOKEN_CLICKHOUSE_DOCS" \
-                "https://api.vercel.com/v13/deployments/$english_id?teamId=$VERCEL_ORG_ID")"
-              ready_state="$(jq -er .readyState <<< "$english_response")"
-              case "$ready_state" in
-                READY) english_state="🟢 Ready" ;;
-                ERROR|CANCELED|DELETED|BLOCKED)
-                  jq -r '(.errorCode // "deployment_failed") + ": " + (.errorMessage // "English deployment did not complete")' <<< "$english_response" >&2
-                  exit 1
-                  ;;
-                QUEUED|INITIALIZING|BUILDING) ;;
-                *) echo "Unexpected English deployment state: $ready_state" >&2; exit 1 ;;
-              esac
+              if english_response="$(get_vercel_deployment "$english_id" "English" "$VERCEL_TOKEN_CLICKHOUSE_DOCS")"; then
+                ready_state="$(jq -er .readyState <<< "$english_response")"
+                case "$ready_state" in
+                  READY) english_state="🟢 Ready" ;;
+                  ERROR|CANCELED|DELETED|BLOCKED)
+                    jq -r '(.errorCode // "deployment_failed") + ": " + (.errorMessage // "English deployment did not complete")' <<< "$english_response" >&2
+                    exit 1
+                    ;;
+                  QUEUED|INITIALIZING|BUILDING) ;;
+                  *) echo "Unexpected English deployment state: $ready_state" >&2; exit 1 ;;
+                esac
+              fi
             fi
 
             if [[ -n "$translations_id" && "$translations_state" != "🟢 Ready" ]]; then
-              translations_response="$(curl --silent --show-error --fail-with-body \
-                --header "Authorization: Bearer $VERCEL_TOKEN_CLICKHOUSE_DOCS_I18N" \
-                "https://api.vercel.com/v13/deployments/$translations_id?teamId=$VERCEL_ORG_ID")"
-              ready_state="$(jq -er .readyState <<< "$translations_response")"
-              case "$ready_state" in
-                READY) translations_state="🟢 Ready" ;;
-                ERROR|CANCELED|DELETED|BLOCKED)
-                  jq -r '(.errorCode // "deployment_failed") + ": " + (.errorMessage // "Translations deployment did not complete")' <<< "$translations_response" >&2
-                  exit 1
-                  ;;
-                QUEUED|INITIALIZING|BUILDING) ;;
-                *) echo "Unexpected translations deployment state: $ready_state" >&2; exit 1 ;;
-              esac
+              if translations_response="$(get_vercel_deployment "$translations_id" "translations" "$VERCEL_TOKEN_CLICKHOUSE_DOCS_I18N")"; then
+                ready_state="$(jq -er .readyState <<< "$translations_response")"
+                case "$ready_state" in
+                  READY) translations_state="🟢 Ready" ;;
+                  ERROR|CANCELED|DELETED|BLOCKED)
+                    jq -r '(.errorCode // "deployment_failed") + ": " + (.errorMessage // "Translations deployment did not complete")' <<< "$translations_response" >&2
+                    exit 1
+                    ;;
+                  QUEUED|INITIALIZING|BUILDING) ;;
+                  *) echo "Unexpected translations deployment state: $ready_state" >&2; exit 1 ;;
+                esac
+              fi
             fi
 
             if [[ "$english_state" == "🟢 Ready" && ( -z "$translations_id" || "$translations_state" == "🟢 Ready" ) ]]; then

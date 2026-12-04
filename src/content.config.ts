@@ -50,24 +50,38 @@ function splitPatterns(value: string): string[] {
 
 const scope = readScope();
 const include = splitPatterns(process.env.DOCS_INCLUDE ?? "");
-const remoteManifest = JSON.parse(fs.readFileSync("./remotes.json", "utf8")) as {
+const remoteManifest = JSON.parse(
+  fs.readFileSync("./remotes.json", "utf8"),
+) as {
   remotes: Array<{ name: string; mount: string }>;
 };
 const previewRemote = scope.remotePreview
-  ? remoteManifest.remotes.find((remote) => remote.name === scope.remotePreview?.name)
+  ? remoteManifest.remotes.find(
+      (remote) => remote.name === scope.remotePreview?.name,
+    )
   : undefined;
 if (scope.remotePreview && !previewRemote) {
-  throw new Error(`Unknown remote preview source "${scope.remotePreview.name}"`);
+  throw new Error(
+    `Unknown remote preview source "${scope.remotePreview.name}"`,
+  );
 }
 
 // Preview builds omit the reference section (`reference: false` in the scope):
 // no clickhouse binary is needed and the build is a fraction of the size.
-const scopedSections = SECTIONS.filter((s) => scope.reference || s !== "reference");
+const scopedSections = SECTIONS.filter(
+  (s) => scope.reference || s !== "reference",
+);
+// Committed copies remain in the monorepo until the translation cutover. Base
+// previews still omit them, but the fetcher must not delete tracked files just
+// to achieve that. Exclude their mounts from the content collection instead.
+const omittedRemotePatterns = scope.remotes
+  ? []
+  : remoteManifest.remotes.map(({ mount }) => `!${mount}/**/*.{md,mdx}`);
 const docsPattern = previewRemote
   ? [`${previewRemote.mount}/**/*.{md,mdx}`]
   : include.length
-    ? include
-    : [`{${scopedSections.join(",")}}/**/*.{md,mdx}`];
+    ? [...include, ...omittedRemotePatterns]
+    : [`{${scopedSections.join(",")}}/**/*.{md,mdx}`, ...omittedRemotePatterns];
 // The homepage (`index.mdx`, `mode: custom`, inline React with hooks) is not
 // part of the collection: it is rebuilt natively as src/pages/index.astro.
 
@@ -95,12 +109,21 @@ const clickhouseFields = {
   toc_max_heading_level: z.number().optional(),
   // Mintlify supports `wide`; Nimbus only `doc` | `custom`. Handled in the route.
   // Lenient: a few pages carry stray values.
-  mode: z.any().optional().transform((v) => (v === "custom" || v === "wide" ? v : "doc")),
+  mode: z
+    .any()
+    .optional()
+    .transform((v) => (v === "custom" || v === "wide" ? v : "doc")),
   // Docusaurus leftovers that Mintlify ignores but Nimbus would act on:
   // `sidebar: sqlreference` / `sidebar: false` (Nimbus: object | false) and
   // `draft: true` (Nimbus drops the page). Neutralised for URL parity.
-  sidebar: z.any().optional().transform((v) => (v && typeof v === "object" ? v : undefined)),
-  draft: z.any().optional().transform(() => false),
+  sidebar: z
+    .any()
+    .optional()
+    .transform((v) => (v && typeof v === "object" ? v : undefined)),
+  draft: z
+    .any()
+    .optional()
+    .transform(() => false),
   slug: z.string().optional(),
   tag: z.string().optional(),
   openapi: z.string().optional(),
@@ -113,7 +136,10 @@ const clickhouseFields = {
   audience: z.any().optional(),
 };
 
-const schema = defineDocSchema({ fields: clickhouseFields, strictFrontmatter: false });
+const schema = defineDocSchema({
+  fields: clickhouseFields,
+  strictFrontmatter: false,
+});
 
 const changelogSchema = z.object({
   title: z.string(),
@@ -125,8 +151,18 @@ const changelogSchema = z.object({
 });
 
 /** All translated trees; each is its own collection mounted at /<locale>. */
-export const LOCALES = ["ar", "es", "fr", "ja", "ko", "pt-BR", "ru", "zh"] as const;
-export type LocaleCollectionName = "ar" | "es" | "fr" | "ja" | "ko" | "pt-br" | "ru" | "zh";
+export const LOCALES = [
+  "ar",
+  "es",
+  "fr",
+  "ja",
+  "ko",
+  "pt-BR",
+  "ru",
+  "zh",
+] as const;
+export type LocaleCollectionName =
+  "ar" | "es" | "fr" | "ja" | "ko" | "pt-br" | "ru" | "zh";
 
 /**
  * Locales come from the build scope (`DOCS_LOCALES` for a combined Vercel
@@ -154,49 +190,69 @@ export const localeCollectionName = (locale: string): LocaleCollectionName =>
 
 /** Patterns for one tree: the section globs minus stale `X.mdx` siblings of `X/index.mdx`. */
 function treePattern(baseDir: string): string[] {
-  return [...docsPattern, ...staleSiblingPages(baseDir, scopedSections).map((p) => `!${p}`)];
+  return [
+    ...docsPattern,
+    ...staleSiblingPages(baseDir, scopedSections).map((p) => `!${p}`),
+  ];
 }
 
 function localeCollection(locale: (typeof LOCALES)[number]) {
   const active = ACTIVE_LOCALES.includes(locale);
   return defineCollection({
-    loader: withNimbusMarkdown(glob({
-      base: `./${locale}`,
-      pattern: active ? treePattern(`./${locale}`) : "__inactive_locale__/**/*.{md,mdx}",
-      generateId: pathId,
-    })),
+    loader: withNimbusMarkdown(
+      glob({
+        base: `./${locale}`,
+        pattern: active
+          ? treePattern(`./${locale}`)
+          : "__inactive_locale__/**/*.{md,mdx}",
+        generateId: pathId,
+      }),
+    ),
     schema,
   });
 }
 
-const partialSchema = z.object({
-  params: z.array(z.string()).optional(),
-}).passthrough();
+const partialSchema = z
+  .object({
+    params: z.array(z.string()).optional(),
+  })
+  .passthrough();
 
 export const collections = {
   docs: defineCollection({
-    loader: withNimbusMarkdown(glob({
-      base: ".",
-      pattern: LOAD_ENGLISH ? treePattern(".") : "__inactive_english__/**/*.{md,mdx}",
-      generateId: pathId,
-    })),
+    loader: withNimbusMarkdown(
+      glob({
+        base: ".",
+        pattern: LOAD_ENGLISH
+          ? treePattern(".")
+          : "__inactive_english__/**/*.{md,mdx}",
+        generateId: pathId,
+      }),
+    ),
     // Non-strict: the content carries Docusaurus-era keys we do not model.
     schema,
   }),
   changelog: defineCollection({
-    loader: withNimbusMarkdown(glob({
-      base: ".remote/changelog",
-      pattern: !EMIT_ENGLISH || scope.remotePreview ? "__inactive_changelog__/**/*.mdx" : "**/*.mdx",
-      generateId: pathId,
-    })),
+    loader: withNimbusMarkdown(
+      glob({
+        base: ".remote/changelog",
+        pattern:
+          !EMIT_ENGLISH || scope.remotePreview
+            ? "__inactive_changelog__/**/*.mdx"
+            : "**/*.mdx",
+        generateId: pathId,
+      }),
+    ),
     schema: changelogSchema,
   }),
   partials: defineCollection({
-    loader: withNimbusMarkdown(glob({
-      base: "./src/content/partials",
-      pattern: "**/*.{md,mdx}",
-      generateId: pathId,
-    })),
+    loader: withNimbusMarkdown(
+      glob({
+        base: "./src/content/partials",
+        pattern: "**/*.{md,mdx}",
+        generateId: pathId,
+      }),
+    ),
     schema: partialSchema,
   }),
   ar: localeCollection("ar"),
