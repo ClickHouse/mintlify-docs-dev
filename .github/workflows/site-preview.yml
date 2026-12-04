@@ -388,26 +388,48 @@ jobs:
             local vercel_token="$3"
             local response
             local attempt
+            local headers_file
+            local status_code
+            local rate_limit_reset
+            local wait_seconds
+
+            headers_file="$(mktemp)"
 
             # A status poll is observational: a transient GitHub runner to
             # Vercel network failure must not make the EXIT trap cancel a
             # deployment that may be healthy or already finishing.
             for attempt in 1 2 3; do
+              : > "$headers_file"
               if response="$(
                 curl --silent --show-error --fail-with-body \
                   --connect-timeout 10 \
                   --max-time 30 \
+                  --dump-header "$headers_file" \
                   --header "Authorization: Bearer $vercel_token" \
                   "https://api.vercel.com/v13/deployments/$deployment_id?teamId=$VERCEL_ORG_ID"
               )"; then
+                rm -f "$headers_file"
                 printf '%s' "$response"
                 return 0
               fi
+
+              status_code="$(awk '/^HTTP\// { status = $2 } END { print status }' "$headers_file")"
+              rate_limit_reset="$(awk -F ': *' 'tolower($1) == "x-ratelimit-reset" { value = $2; sub(/\r$/, "", value) } END { print value }' "$headers_file")"
+              if [[ "$status_code" == "429" && "$rate_limit_reset" =~ ^[0-9]+$ ]]; then
+                wait_seconds=$(( rate_limit_reset - $(date +%s) ))
+                if (( wait_seconds > 0 )); then
+                  echo "::warning::$deployment_label Vercel status polling is rate limited; waiting $wait_seconds seconds for the reset." >&2
+                  sleep "$wait_seconds"
+                  continue
+                fi
+              fi
+
               echo "::warning::Unable to poll $deployment_label Vercel deployment (attempt $attempt of 3)." >&2
               if (( attempt < 3 )); then
                 sleep 2
               fi
             done
+            rm -f "$headers_file"
             return 1
           }
 
