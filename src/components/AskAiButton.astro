@@ -5,10 +5,12 @@ import { uiStrings } from "@/lib/ui-strings.server";
 interface Props {
   /** Sidebar controls are also shown inside the mobile navigation drawer. */
   sidebar?: boolean;
+  /** Compact page-level question action used on documentation pages. */
+  page?: boolean;
   currentLocale?: string;
 }
 
-const { sidebar = false, currentLocale } = Astro.props;
+const { sidebar = false, page = false, currentLocale } = Astro.props;
 const messages = uiStrings(currentLocale);
 ---
 
@@ -17,13 +19,19 @@ const messages = uiStrings(currentLocale);
   data-sidebar-tool={sidebar ? "" : undefined}
   type="button"
   class:list={[
-    "items-center gap-1.5 border border-border bg-card text-sm text-muted-foreground transition-colors hover:border-border-strong hover:text-foreground",
+    "ch-ask-ai-button items-center",
     sidebar
-      ? "inline-flex h-9 shrink-0 justify-center rounded px-3 pr-3.5"
-      : "hidden rounded-md px-2.5 py-1.5 lg:inline-flex",
+      ? "inline-flex h-10 w-full justify-start rounded px-3"
+      : page
+        ? "ch-page-ask-button inline-flex shrink-0 rounded"
+        : "hidden rounded-md px-2.5 py-1.5 lg:inline-flex",
   ]}
   aria-label={messages.search.askAiAboutClickHouse}
 >
-  <Icon name="ph:sparkle" class="h-4 w-4 text-primary" />
-  <span class="whitespace-nowrap">{sidebar ? messages.search.ask : messages.search.askAi}</span>
+  <Icon name="ph:sparkle" class="ch-ai-icon h-4 w-4" />
+  {sidebar ? (
+    <span class="ch-ask-ai-label whitespace-nowrap"><span>{messages.search.askAi}</span><small>· {messages.search.askAiDocsAssistant}</small></span>
+  ) : (
+    <span class="whitespace-nowrap">{page ? messages.search.askAiAboutPage : messages.search.askAi}</span>
+  )}
 </button>

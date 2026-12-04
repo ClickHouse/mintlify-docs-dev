@@ -63,6 +63,8 @@ export type UiStrings = {
     ask: string;
     askAi: string;
     askAiAboutClickHouse: string;
+    askAiAboutPage: string;
+    askAiDocsAssistant: string;
     filter: string;
     filterNavigation: string;
     search: string;
@@ -95,9 +97,14 @@ export function uiStrings(locale = "en"): UiStrings {
   if (cached) return cached;
 
   const localizedFile = path.join(translationRoot, key, "ui.json");
-  const messages = fs.existsSync(localizedFile)
-    ? (JSON.parse(fs.readFileSync(localizedFile, "utf8")) as UiStrings)
-    : source;
+  const localized = fs.existsSync(localizedFile)
+    ? (JSON.parse(fs.readFileSync(localizedFile, "utf8")) as Partial<UiStrings>)
+    : {};
+  const messages: UiStrings = {
+    ...source,
+    ...localized,
+    search: { ...source.search, ...localized.search },
+  };
   cache.set(key, messages);
   return messages;
 }

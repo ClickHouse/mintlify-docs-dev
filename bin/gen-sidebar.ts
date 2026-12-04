@@ -356,6 +356,7 @@ type NimbusItem =
       segment?: string;
       landing?: string;
       icon?: string;
+      section?: boolean;
     };
 
 type NimbusGroup = Extract<NimbusItem, { items: NimbusItem[] }>;
@@ -581,22 +582,29 @@ function convertGroup(g: Obj, parentPath: string): NimbusItem {
 function convertMenu(menu: Obj[], tabPath: string): NimbusItem[] {
   // `href: "#"` entries are section headers: they own the items that follow.
   const out: NimbusItem[] = [];
-  let current: {
-    label: string;
-    items: NimbusItem[];
-    collapsed?: boolean;
-  } | null = null;
+  let current: NimbusGroup | null = null;
   const push = (item: NimbusItem) =>
     current ? current.items.push(item) : out.push(item);
   for (const m of menu) {
     const label = String(m.item ?? m.group ?? "");
     if (m.href === "#") {
-      current = { label, items: [], collapsed: false };
-      out.push(current);
+      const section: NimbusGroup = {
+        label,
+        items: [],
+        collapsed: false,
+        icon: typeof m.icon === "string" ? m.icon : undefined,
+        section: true,
+      };
+      current = section;
+      out.push(section);
       continue;
     }
     if (typeof m.href === "string") {
-      push({ label, link: configuredLink(m.href) });
+      push({
+        label,
+        link: configuredLink(m.href),
+        icon: typeof m.icon === "string" ? m.icon : undefined,
+      });
       continue;
     }
     if (typeof m.group === "string") {
@@ -620,11 +628,15 @@ function convertMenu(menu: Obj[], tabPath: string): NimbusItem[] {
       continue;
     }
     if (Array.isArray(m.pages)) {
-      push({
-        label,
-        items: convertPages(m.pages as Json[], `${tabPath} > ${label}`),
-        collapsed: true,
-      });
+      push(
+        preserveGroupPresentation(
+          {
+            label,
+            items: convertPages(m.pages as Json[], `${tabPath} > ${label}`),
+          },
+          m,
+        ),
+      );
       continue;
     }
     if (Array.isArray(m.groups)) {

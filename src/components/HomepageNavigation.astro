@@ -12,6 +12,8 @@ interface NavItem {
   link?: string;
   landing?: string;
   items?: NavItem[];
+  icon?: string;
+  section?: boolean;
 }
 
 interface Props {
@@ -69,25 +71,25 @@ function firstDestination(item: NavItem): string | undefined {
   return item.items?.map(firstDestination).find(Boolean);
 }
 
-type MenuEntry = { label: string; href?: string; icon?: string; section?: boolean };
+type Partner = "langfuse" | "runreveal";
+type MenuEntry = { label: string; href?: string; icon?: string; partner?: Partner };
 
-const tabKinds = ["database", "solutions", "integrations", "resources"] as const;
-type TabKind = (typeof tabKinds)[number];
-const iconPaths: Record<TabKind, Array<string | undefined>> = {
-  database: ["/images/icons/icon-get-started.svg", "/images/icons/icon-concepts.svg", "/images/icons/icon-guides.svg", "/images/icons/icon-reference.svg"],
-  solutions: [undefined, "/images/icons/icon-clickhouse-cloud.svg", "/images/icons/icon-postgres.svg", "/images/icons/logo-langfuse.svg", undefined, "/images/icons/icon-clickstack.svg", "/images/icons/icon-agentic-data-stack.svg", "/images/icons/icon-chdb.svg", "/images/icons/icon-kubernetes-operator.svg"],
-  integrations: [undefined, "/images/icons/icon-clickpipes.svg", "/images/icons/icon-language-clients.svg", "/images/icons/icon-connectors.svg"],
-  resources: ["/images/icons/icon-support-center.svg", "/images/icons/icon-contribute.svg", "/images/icons/icon-changelogs.svg", "/images/icons/icon-about.svg"],
-};
+function menuEntry(item: NavItem): MenuEntry {
+  const icon = item.icon;
+  return {
+    label: item.label,
+    href: firstDestination(item),
+    icon,
+    partner: icon?.includes("logo-langfuse")
+      ? "langfuse"
+      : icon?.includes("runreveal")
+        ? "runreveal"
+        : undefined,
+  };
+}
 
-function menuEntries(tab: NavItem, kind: TabKind): MenuEntry[] {
-  if (kind === "solutions") {
-    return (tab.items ?? []).flatMap((section) => [
-      { label: section.label, section: true },
-      ...(section.items ?? []).map((item) => ({ label: item.label, href: firstDestination(item) })),
-    ]);
-  }
-  return (tab.items ?? []).map((item) => ({ label: item.label, href: firstDestination(item) }));
+function isExternal(href?: string): boolean {
+  return Boolean(href && /^(https?:)?\/\//.test(href));
 }
 ---
 
@@ -100,9 +102,9 @@ function menuEntries(tab: NavItem, kind: TabKind): MenuEntry[] {
     {messages.navigation.home}
   </a>
   {tabs.map((tab, tabIndex) => {
-    const kind = tabKinds[tabIndex];
-    if (!kind) return null;
-    const entries = menuEntries(tab, kind).map((entry, index) => ({ ...entry, icon: iconPaths[kind]?.[index] }));
+    const kind = tabIndex === 0 ? "database" : tabIndex === 1 ? "products" : "standard";
+    const sections = (tab.items ?? []).filter((item) => item.section);
+    const entries = (tab.items ?? []).filter((item) => !item.section).map(menuEntry);
     const active = hasCurrentPage(tab);
     return (
       <div class="ch-nav-dropdown" data-home-menu data-state="closed">
@@ -122,22 +124,32 @@ function menuEntries(tab: NavItem, kind: TabKind): MenuEntry[] {
           role="menu"
           aria-label={tab.label}
         >
-          {kind === "solutions" ? (
-            <div class="ch-solutions-grid">
-              {(tab.items ?? []).map((section, sectionIndex) => (
-                <section class="ch-solutions-column">
+          {kind === "products" && sections.length ? (
+            <div class="ch-products-grid">
+              {sections.map((section) => (
+                <section class="ch-products-column">
                   <div class="ch-nav-dropdown-heading">{section.label}</div>
-                  {(section.items ?? []).map((item, itemIndex) => {
-                    const iconIndex = sectionIndex === 0 ? itemIndex + 1 : itemIndex + 5;
-                    const icon = iconPaths.solutions?.[iconIndex];
+                  {(section.items ?? []).map((item) => {
+                    const entry = menuEntry(item);
+                    const label = entry.label === "ClickHouse Cloud"
+                      ? "Cloud"
+                      : entry.label === "ClickHouse Observability"
+                        ? "Observability"
+                        : entry.label;
                     return (
                       <a
-                        href={localHref(firstDestination(item) ?? "/")}
+                        href={localHref(entry.href ?? "/")}
                         role="menuitem"
-                        class="ch-nav-dropdown-item"
+                        class:list={["ch-nav-dropdown-item", entry.partner && "ch-nav-dropdown-item-partner"]}
                       >
-                        {icon && <img src={withBase(icon)} alt="" />}
-                        <span>{item.label}</span>
+                        <span class="ch-nav-dropdown-label">{label}</span>
+                        {isExternal(entry.href) && <Icon name="ph:arrow-up-right" class="ch-nav-external-icon" aria-hidden="true" />}
+                        {entry.partner && (
+                          <span class="ch-partner-wordmark">
+                            <img src={withBase(entry.icon ?? "")} alt="" />
+                            <span>{entry.partner}</span>
+                          </span>
+                        )}
                       </a>
                     );
                   })}
@@ -145,19 +157,37 @@ function menuEntries(tab: NavItem, kind: TabKind): MenuEntry[] {
               ))}
             </div>
           ) : (
-            <div>
-              {entries.map((entry) => entry.section ? (
-                <div class="ch-nav-dropdown-heading">
-                  {entry.label}
-                </div>
-              ) : (
+            <div class:list={[kind === "database" && "ch-database-menu"]}>
+              {kind === "database" && sections.map((section) => (
+                <>
+                  <div class="ch-nav-dropdown-heading ch-database-heading">
+                    {section.icon && <img src={withBase(section.icon)} alt="" />}
+                    {section.label}
+                  </div>
+                  {(section.items ?? []).map((item) => {
+                    const entry = menuEntry(item);
+                    const isManagedPostgres = entry.icon?.includes("icon-postgres");
+                    return <a
+                      href={localHref(entry.href ?? "/")}
+                      role="menuitem"
+                      class:list={["ch-nav-dropdown-item", "ch-database-child", isManagedPostgres && "ch-database-product"]}
+                    >
+                      {isManagedPostgres && <img src={withBase(entry.icon ?? "")} alt="" />}
+                      <span class="ch-nav-dropdown-label">{isManagedPostgres ? "Managed Postgres" : entry.label}</span>
+                      {isExternal(entry.href) && <Icon name="ph:arrow-up-right" class="ch-nav-external-icon" aria-hidden="true" />}
+                    </a>;
+                  })}
+                </>
+              ))}
+              {entries.map((entry) => (
                 <a
                   href={localHref(entry.href ?? "/")}
                   role="menuitem"
                   class="ch-nav-dropdown-item"
                 >
-                  {entry.icon && <img src={withBase(entry.icon)} alt="" />}
-                  <span>{entry.label}</span>
+                  {kind === "database" && entry.icon && <img src={withBase(entry.icon)} alt="" />}
+                  <span class="ch-nav-dropdown-label">{entry.icon?.includes("icon-postgres") ? "Managed Postgres" : entry.label}</span>
+                  {isExternal(entry.href) && <Icon name="ph:arrow-up-right" class="ch-nav-external-icon" aria-hidden="true" />}
                 </a>
               ))}
             </div>
