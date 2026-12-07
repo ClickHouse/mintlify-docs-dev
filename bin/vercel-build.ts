@@ -13,6 +13,26 @@ import { readScope, type Locale } from "../src/lib/scope.ts";
 import { localeRouteName } from "../src/util/locales.ts";
 
 const root = process.cwd();
+
+// SPIKE PROBE (DOC-1213, temporary): does Vercel initialise public Git
+// submodules during its clone? `contrib-probe/cctz` is a small public
+// submodule added only on this branch. The answer is printed to the build log
+// and written to dist/submodule-probe.txt for the English preview.
+const probeDir = path.join(root, "contrib-probe", "cctz");
+const probeEntries = fs.existsSync(probeDir) ? fs.readdirSync(probeDir).length : 0;
+let probeStatus = "";
+try {
+  probeStatus = execFileSync("git", ["submodule", "status"], { cwd: root, encoding: "utf8" }).trim();
+} catch (error) {
+  probeStatus = `git submodule status failed: ${(error as Error).message}`;
+}
+const probeReport = [
+  `submodule-probe: contrib-probe/cctz entries on disk = ${probeEntries}`,
+  `submodule-probe: populated = ${probeEntries > 0 ? "YES, Vercel initialised the submodule" : "NO, the submodule directory is empty"}`,
+  `submodule-probe: git submodule status -> ${probeStatus || "(empty)"}`,
+].join("\n");
+console.log(probeReport);
+
 const credentialVariables = [
   "DOCS_REMOTE_TOKEN",
   "GH_TOKEN",
@@ -132,6 +152,7 @@ if (scope.deployTarget === "english" || (scope.deployTarget === "combined" && sc
   );
   run("pnpm", ["exec", "astro", "build"], environment);
   run(process.execPath, ["bin/postbuild.ts"], environment);
+  fs.writeFileSync(path.join(finalOutDir, "submodule-probe.txt"), `${probeReport}\n`);
   process.exit(0);
 }
 
