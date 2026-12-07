@@ -5,8 +5,20 @@ description: 'Open source observability stack powered by ClickHouse — unifying
 mode: "wide"
 ---
 
-export const CsCard = ({ title, img, darkImg, abbr, href }) => {
-  const assetBase = '/docs';
+export function useDark() {
+  const [dark, setDark] = useState(false);
+  useEffect(() => {
+    const check = () => setDark(document.documentElement.classList.contains('dark'));
+    check();
+    const obs = new MutationObserver(check);
+    obs.observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
+    return () => obs.disconnect();
+  }, []);
+  return dark;
+}
+
+export const CsCard = ({ title, img, darkImg, abbr, href, dark }) => {
+  const assetBase = typeof window !== 'undefined' && window.location.pathname.startsWith('/docs') ? '/docs' : '';
   const withBase = (p) => p && p.startsWith('/') ? assetBase + p : p;
   return <a href={href} className="cs-card-link" onClick={(e) => { e.preventDefault(); window.location.href = withBase(href); }} style={{ textDecoration: 'none', textDecorationLine: 'none', color: 'inherit' }}>
     <div
@@ -20,30 +32,27 @@ export const CsCard = ({ title, img, darkImg, abbr, href }) => {
         gap: '10px',
         padding: '16px',
         borderRadius: '12px',
-        border: '1px solid #e0e0e0',
-        backgroundColor: '#ffffff',
-        boxShadow: '0 1px 3px rgba(0,0,0,0.1)',
+        border: dark ? '1px solid rgba(255,255,255,0.08)' : '1px solid #e0e0e0',
+        backgroundColor: dark ? 'rgba(65,65,65,0.5)' : '#ffffff',
+        boxShadow: dark ? '0 1px 3px rgba(0,0,0,0.2)' : '0 1px 3px rgba(0,0,0,0.1)',
         cursor: 'pointer',
       }}
     >
       {img ? (
-        <>
-          <div className="cs-card-logo-light" style={{ width: '56px', height: '56px', flexShrink: 0, backgroundImage: `url(${withBase(img)})`, backgroundSize: 'contain', backgroundRepeat: 'no-repeat', backgroundPosition: 'center' }} />
-          {darkImg && <div className="cs-card-logo-dark" style={{ width: '56px', height: '56px', flexShrink: 0, backgroundImage: `url(${withBase(darkImg)})`, backgroundSize: 'contain', backgroundRepeat: 'no-repeat', backgroundPosition: 'center' }} />}
-        </>
+        <div style={{ width: 56, height: 56, flexShrink: 0, backgroundImage: `url(${withBase(dark && darkImg ? darkImg : img)})`, backgroundSize: 'contain', backgroundRepeat: 'no-repeat', backgroundPosition: 'center' }} />
       ) : (
-        <div className="cs-card-abbr" style={{
-          width: '56px', height: '56px',
+        <div style={{
+          width: 56, height: 56,
           display: 'flex', alignItems: 'center', justifyContent: 'center',
           borderRadius: '8px',
-          backgroundColor: 'rgba(0,0,0,0.06)',
+          backgroundColor: dark ? 'rgba(255,255,255,0.1)' : 'rgba(0,0,0,0.06)',
           fontSize: '16px', fontWeight: '700', letterSpacing: '-0.5px',
-          color: '#555555',
+          color: dark ? '#d4d4d4' : '#555555',
           flexShrink: 0,
         }}>{abbr}</div>
       )}
-      <span className="cs-card-title text-sm font-semibold text-center" style={{
-        lineHeight: '1.3', color: '#111111',
+      <span className="text-sm font-semibold text-center" style={{
+        lineHeight: '1.3', color: dark ? '#ffffff' : '#111111',
         textDecoration: 'none', textDecorationLine: 'none',
       }}>{title}</span>
     </div>
@@ -51,6 +60,7 @@ export const CsCard = ({ title, img, darkImg, abbr, href }) => {
 };
 
 export const CsGrid = ({ items }) => {
+  const dark = useDark();
   return (
     <>
       <style dangerouslySetInnerHTML={{ __html: `
@@ -73,7 +83,7 @@ export const CsGrid = ({ items }) => {
         }
       `}} />
       <div className="grid grid-cols-3 sm:grid-cols-4 lg:grid-cols-6" style={{ gap: '16px', margin: '20px 0 36px' }}>
-        {items.map(item => <CsCard key={item.title} {...item} />)}
+        {items.map(item => <CsCard key={item.title} {...item} dark={dark} />)}
       </div>
     </>
   );
@@ -120,6 +130,21 @@ export const DATABASES = [
 ];
 
 **ClickStack** is an open source, production-grade observability platform built on ClickHouse and OpenTelemetry. It unifies logs, traces, metrics, and sessions in a single high-performance stack.
+
+<div className="grid grid-cols-1 md:grid-cols-2" style={{ gap: '16px', margin: '20px 0 28px' }}>
+<a href="https://github.com/ClickHouse/ClickStack" target="_blank" rel="noreferrer" className="cs-card-link" style={{ textDecoration: 'none', color: 'inherit' }}>
+  <div className="cs-card" style={{ display: 'flex', alignItems: 'center', gap: '20px', padding: '20px', borderRadius: '12px', border: '1px solid rgba(128,128,128,0.2)' }}>
+    <img src="/images/clickstack/clickstack-mark.svg" alt="ClickStack logo" width="52" height="52" style={{ width: 52, height: 52, objectFit: 'contain', margin: 0 }} />
+    <div><strong>ClickHouse/ClickStack ↗</strong><div style={{ marginTop: '6px', fontSize: '14px' }}>Explore the code and contribute on GitHub.</div></div>
+  </div>
+</a>
+<a href="/clickstack/observability" className="cs-card-link" style={{ textDecoration: 'none', color: 'inherit' }}>
+  <div className="cs-card" style={{ display: 'flex', alignItems: 'center', gap: '20px', padding: '20px', borderRadius: '12px', border: '1px solid rgba(128,128,128,0.2)' }}>
+    <img src="/images/icons/icon-clickhouse-cloud.svg" alt="ClickHouse Cloud icon" width="52" height="52" style={{ width: 52, height: 52, objectFit: 'contain', margin: 0 }} />
+    <div><strong>Explore ClickHouse Observability</strong><div style={{ marginTop: '6px', fontSize: '14px' }}>The easiest way to start monitoring your applications and infrastructure is with our fully managed observability service.</div></div>
+  </div>
+</a>
+</div>
 
 <h2 noAnchor>What do you want to monitor?</h2>
 
