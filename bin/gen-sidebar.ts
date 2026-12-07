@@ -9,6 +9,8 @@ import path from "node:path";
 import { parse as parseYaml } from "yaml";
 import { execFileSync } from "node:child_process";
 import { readScope } from "../src/lib/scope.ts";
+import { canonicalPagePath, isHousekeepingPage } from "../src/lib/content-files.ts";
+import { staleSiblingPages } from "../src/lib/stale-siblings.ts";
 import {
   apiMethodVariant,
   getApiOperationByPointer,
@@ -220,15 +222,19 @@ function pageInfo(page: string): {
       ? page.slice(locale.length + 1)
       : page;
   const extensions = [".mdx", ".md"];
-  const localizedFile = extensions
-    .map((e) => path.join(contentRoot, rel + e))
+  // Prefer the directory index, matching the content collection when a stale
+  // sibling file exists beside it. Explicit /index paths resolve identically.
+  const candidates = [rel.endsWith("/index") ? rel : `${rel}/index`, rel]
+    .flatMap((name) => extensions.map((extension) => name + extension));
+  const localizedFile = candidates
+    .map((name) => path.join(contentRoot, name))
     .find((f) => fs.existsSync(f));
   // Locale navigation can reference pages which have not been translated yet.
   // Those routes are backed by the English entry in the Astro route, so use
   // its frontmatter for a useful sidebar label instead of the path segment.
   const englishFile = locale
-    ? extensions
-        .map((e) => path.join(root, rel + e))
+    ? candidates
+        .map((name) => path.join(root, name))
         .find((f) => fs.existsSync(f))
     : undefined;
   const file = localizedFile ?? englishFile;
@@ -374,7 +380,10 @@ function preserveGroupPresentation(
     const rootPage = pageInfo(source.root + "/index").exists
       ? source.root + "/index"
       : source.root;
-    if (pageInfo(rootPage).exists) group.landing = pageLink(rootPage);
+    if (pageInfo(rootPage).exists) {
+      group.landing = pageLink(rootPage);
+      seenPages.add(rootPage);
+    }
   }
   return group;
 }
@@ -729,26 +738,34 @@ const onDisk: string[] = [];
     if (e.name.startsWith("_") || e.name === "node_modules") continue;
     const p = path.join(dir, e.name);
     if (e.isDirectory()) walk(p);
-    else if (/\.mdx?$/.test(e.name) && !/README\.mdx?$/.test(e.name))
+    else if (/\.mdx?$/.test(e.name) && !isHousekeepingPage(e.name))
       onDisk.push(path.relative(contentRoot, p).replace(/\.mdx?$/, ""));
   }
 })(contentRoot);
-const inSections = onDisk.filter((p) =>
-  SECTIONS.some((s) => p.startsWith(s + "/")),
+const stalePages = new Set(
+  staleSiblingPages(contentRoot, SECTIONS).map((p) => p.replace(/\.mdx?$/, "")),
 );
+const inSections = onDisk.filter((p) => {
+  if (!SECTIONS.some((s) => p.startsWith(s + "/"))) return false;
+  if (stalePages.has(p)) return false;
+  if (!scope.reference && p.startsWith("reference/")) return false;
+  if (previewRemote) return p.startsWith(`${previewRemote.mount}/`);
+  if (!scope.remotes && remotes.some((remote) => p.startsWith(`${remote.mount}/`))) return false;
+  return true;
+});
 const seenRel = new Set(
   [...seenPages].map((p) =>
-    locale && p.startsWith(locale + "/") ? p.slice(locale.length + 1) : p,
+    canonicalPagePath(locale && p.startsWith(locale + "/") ? p.slice(locale.length + 1) : p),
   ),
 );
-const orphans = inSections.filter((p) => !seenRel.has(p));
+const orphans = inSections.filter((p) => !seenRel.has(canonicalPagePath(p)));
 
 const reportDir = path.join(root, "reports");
 fs.mkdirSync(reportDir, { recursive: true });
 const report = [
   `# Navigation vs disk (${locale ?? "en"}, generated ${new Date().toISOString().slice(0, 10)})`,
   "",
-  `- Tabs: ${items.length}; pages referenced by navigation: ${seenPages.size}; pages on disk in content sections: ${inSections.length}.`,
+  `- Tabs: ${items.length}; pages referenced by navigation: ${seenPages.size}; in-scope content pages on disk: ${inSections.length}.`,
   `- Navigation entries without a file: ${missing.length}.`,
   `- Files not referenced by navigation (orphans, still built and reachable by URL): ${orphans.length}.`,
   `- Groups whose authored order differs from alphabetical disk order: ${orderDrift.length}.`,

@@ -5,6 +5,7 @@ import { defineDocSchema } from "@cloudflare/nimbus-docs/schemas";
 import { withNimbusMarkdown } from "@cloudflare/nimbus-docs/content";
 import { readScope } from "./lib/scope";
 import { staleSiblingPages } from "./lib/stale-siblings";
+import { housekeepingPatterns } from "./lib/content-files";
 import fs from "node:fs";
 
 /** Top-level English content directories (the Mintlify tabs' sources). */
@@ -192,6 +193,7 @@ export const localeCollectionName = (locale: string): LocaleCollectionName =>
 function treePattern(baseDir: string): string[] {
   return [
     ...docsPattern,
+    ...housekeepingPatterns,
     ...staleSiblingPages(baseDir, scopedSections).map((p) => `!${p}`),
   ];
 }

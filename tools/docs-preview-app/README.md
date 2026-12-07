@@ -22,9 +22,10 @@ separate resources. Nothing is deployed by committing these files.
 selects the eventual monorepo layout. The staging filter covers Markdown, navigation,
 images and snippets; toolchain-only change classification remains future work.
 
-The bundled bootstrap is a **revision-display probe**, not a Nimbus renderer.
-It proves the deployment request/result plumbing, but does not prove the requested
-content was fetched or built. A green prototype check must never be required for merging.
+The bootstrap now fetches and verifies a staging content commit, then runs the
+real English-only Nimbus build with remotes disabled. Its first real local build succeeded in 165.7 seconds; it has not yet completed
+a Vercel deployment. See [bootstrap instructions](bootstrap/README.md).
+A green prototype check must never be required for merging.
 
 ## Local verification
 
@@ -54,9 +55,9 @@ No account credentials are needed for tests, typechecking, or bundling.
    `ClickHouse/mintlify-docs-dev`. Organization approval may be needed.
 3. Configure `wrangler.jsonc`: App ID, installation ID, Vercel team/project IDs,
    project name, and `BOOTSTRAP_SHA` set to the full pushed commit containing this
-   probe. `BOOTSTRAP_REF` is the prototype branch. Pin the bootstrap independently
+   bootstrap. `BOOTSTRAP_REF` is the prototype branch. Pin the bootstrap independently
    of PR content; never execute code from a PR in the Worker.
-4. Authenticate your own Cloudflare account and set the secrets:
+4. Authenticate with scoped access to the company Cloudflare staging Worker and set the secrets:
 
    ```sh
    npx wrangler login
@@ -81,11 +82,12 @@ No account credentials are needed for tests, typechecking, or bundling.
    `deployment.canceled`, targeting `/webhooks/vercel`; store its generated secret.
 6. Set `ENABLE_LIVE=true` and redeploy only after verifying the account and IDs.
    Open a same-repository staging PR changing an English docs page. Expect the
-   prototype check and comment, followed by the revision-display URL. Existing
+   prototype check and comment, followed by the Nimbus preview URL. Existing
    site-preview workflows may independently build their normal previews too.
 
-The three `DOCS_CONTENT_*` variables in the probe are a local prototype contract;
-validate them against the eventual real bootstrap before switching to Nimbus.
+The three `DOCS_CONTENT_*` variables select the staging content repository, ref,
+and full SHA. Only the root-layout `ClickHouse/mintlify-docs-dev` repository is
+currently supported by the bootstrap; monorepo sparse checkout is a later step.
 
 ## Failure handling and limits
 
