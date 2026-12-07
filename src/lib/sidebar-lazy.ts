@@ -70,6 +70,7 @@ type NavigationLocation = {
   tabIndex: number;
   railItems: ConfigItem[];
   railPath: string[];
+  railDepth: number;
 };
 type NavigationIndex = {
   locations: Map<string, NavigationLocation>;
@@ -100,13 +101,23 @@ function navigationIndex(items: ConfigItem[]): NavigationIndex {
 
   const tabs = items.filter((item): item is ConfigGroup => "items" in item);
   const locations = new Map<string, NavigationLocation>();
+  const setLocation = (link: string, next: NavigationLocation) => {
+    const current = locations.get(link);
+    const shouldReplace =
+      !current ||
+      next.railDepth > current.railDepth ||
+      (next.railDepth === current.railDepth &&
+        next.railItems.length > current.railItems.length);
+    if (shouldReplace) locations.set(link, next);
+  };
   tabs.forEach((tab, tabIndex) => {
-    const tabLocation = { tabIndex, railItems: tab.items, railPath: [] };
-    for (const link of internalLinks(tab.items)) {
-      // A product may be shown in more than one menu section. Preserve the
-      // first (full) navigation tree instead of replacing it with a shortcut.
-      if (!locations.has(link)) locations.set(link, tabLocation);
-    }
+    const tabLocation = {
+      tabIndex,
+      railItems: tab.items,
+      railPath: [],
+      railDepth: 0,
+    };
+    for (const link of internalLinks(tab.items)) setLocation(link, tabLocation);
 
     const topGroups = tab.items.filter(
       (item): item is ConfigGroup => "items" in item,
@@ -117,9 +128,10 @@ function navigationIndex(items: ConfigItem[]): NavigationIndex {
         tabIndex,
         railItems: topGroup.items,
         railPath: [topKeys[topIndex]],
+        railDepth: 1,
       };
       for (const link of internalLinks([topGroup]))
-        locations.set(link, topLocation);
+        setLocation(link, topLocation);
 
       // Products is the third authored tab. Use its stable position because
       // GT translates the visible tab label in locale navigation trees.
@@ -135,9 +147,10 @@ function navigationIndex(items: ConfigItem[]): NavigationIndex {
           tabIndex,
           railItems: productGroup.items,
           railPath: [topKeys[topIndex], productKeys[productIndex]],
+          railDepth: 2,
         };
         for (const link of internalLinks([productGroup]))
-          locations.set(link, productLocation);
+          setLocation(link, productLocation);
       });
     });
   });
@@ -327,8 +340,10 @@ export function mobileSectionsFromConfig(
   const location = index.locations.get(target);
   if (!location || location.tabIndex === 0) return [];
   const tab = index.tabs[location.tabIndex];
+  const databaseHasSingleWrapper =
+    location.tabIndex === 1 && tab.items.length === 1 && "items" in tab.items[0];
   const groups =
-    location.tabIndex === 1 || location.tabIndex === 2
+    databaseHasSingleWrapper || location.tabIndex === 2
       ? tab.items.flatMap((item) => ("items" in item ? item.items : [item]))
       : tab.items;
   const destination = (item: ConfigItem): string | undefined => {
