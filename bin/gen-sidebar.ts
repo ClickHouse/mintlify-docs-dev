@@ -717,6 +717,7 @@ const SECTIONS = [
   "concepts",
   "guides",
   "reference",
+  "agents",
   "products",
   "clickstack",
   "integrations",
