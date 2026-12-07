@@ -5,87 +5,33 @@ description: 'Open source observability stack powered by ClickHouse — unifying
 mode: "wide"
 ---
 
-export function useDark() {
-  const [dark, setDark] = useState(false);
-  useEffect(() => {
-    const check = () => setDark(document.documentElement.classList.contains('dark'));
-    check();
-    const obs = new MutationObserver(check);
-    obs.observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
-    return () => obs.disconnect();
-  }, []);
-  return dark;
-}
-
-export const CsCard = ({ title, img, darkImg, abbr, href, dark }) => {
-  const assetBase = typeof window !== 'undefined' && window.location.pathname.startsWith('/docs') ? '/docs' : '';
+export const CsCard = ({ title, img, darkImg, abbr, href }) => {
+  const assetBase = typeof window === 'undefined' || window.location.pathname.startsWith('/docs') ? '/docs' : '';
   const withBase = (p) => p && p.startsWith('/') ? assetBase + p : p;
   return <a href={href} className="cs-card-link" onClick={(e) => { e.preventDefault(); window.location.href = withBase(href); }} style={{ textDecoration: 'none', textDecorationLine: 'none', color: 'inherit' }}>
-    <div
-      className="cs-card"
-      style={{
-        aspectRatio: '1 / 1',
-        display: 'flex',
-        flexDirection: 'column',
-        alignItems: 'center',
-        justifyContent: 'center',
-        gap: '10px',
-        padding: '16px',
-        borderRadius: '12px',
-        border: dark ? '1px solid rgba(255,255,255,0.08)' : '1px solid #e0e0e0',
-        backgroundColor: dark ? 'rgba(65,65,65,0.5)' : '#ffffff',
-        boxShadow: dark ? '0 1px 3px rgba(0,0,0,0.2)' : '0 1px 3px rgba(0,0,0,0.1)',
-        cursor: 'pointer',
-      }}
-    >
+    <div className="cs-card">
       {img ? (
-        <div style={{ width: 56, height: 56, flexShrink: 0, backgroundImage: `url(${withBase(dark && darkImg ? darkImg : img)})`, backgroundSize: 'contain', backgroundRepeat: 'no-repeat', backgroundPosition: 'center' }} />
+        <div className="cs-card-logo">
+          {darkImg ? (
+            <>
+              <img src={withBase(img)} alt="" className="cs-card-logo-light" />
+              <img src={withBase(darkImg)} alt="" className="cs-card-logo-dark" />
+            </>
+          ) : <img src={withBase(img)} alt="" />}
+        </div>
       ) : (
-        <div style={{
-          width: 56, height: 56,
-          display: 'flex', alignItems: 'center', justifyContent: 'center',
-          borderRadius: '8px',
-          backgroundColor: dark ? 'rgba(255,255,255,0.1)' : 'rgba(0,0,0,0.06)',
-          fontSize: '16px', fontWeight: '700', letterSpacing: '-0.5px',
-          color: dark ? '#d4d4d4' : '#555555',
-          flexShrink: 0,
-        }}>{abbr}</div>
+        <div className="cs-card-abbr">{abbr}</div>
       )}
-      <span className="text-sm font-semibold text-center" style={{
-        lineHeight: '1.3', color: dark ? '#ffffff' : '#111111',
-        textDecoration: 'none', textDecorationLine: 'none',
-      }}>{title}</span>
+      <span className="cs-card-title">{title}</span>
     </div>
   </a>
 };
 
 export const CsGrid = ({ items }) => {
-  const dark = useDark();
   return (
-    <>
-      <style dangerouslySetInnerHTML={{ __html: `
-        .cs-card:hover {
-          transform: translateY(-2px);
-          box-shadow: 0 4px 12px rgba(0,0,0,0.15) !important;
-        }
-        .dark .cs-card:hover { box-shadow: 0 4px 12px rgba(0,0,0,0.35) !important; }
-        html:not(.dark) .prose a.cs-card-link.cs-card-link:hover,
-        html:not(.dark) .prose a.cs-card-link.cs-card-link:hover * {
-          text-decoration: none !important;
-          text-decoration-line: none !important;
-          color: #111111 !important;
-        }
-        .dark .prose a.cs-card-link.cs-card-link:hover,
-        .dark .prose a.cs-card-link.cs-card-link:hover * {
-          text-decoration: none !important;
-          text-decoration-line: none !important;
-          color: #ffffff !important;
-        }
-      `}} />
-      <div className="grid grid-cols-3 sm:grid-cols-4 lg:grid-cols-6" style={{ gap: '16px', margin: '20px 0 36px' }}>
-        {items.map(item => <CsCard key={item.title} {...item} dark={dark} />)}
-      </div>
-    </>
+    <div className="grid grid-cols-3 sm:grid-cols-4 lg:grid-cols-6" style={{ gap: '16px', margin: '20px 0 36px' }}>
+      {items.map(item => <CsCard key={item.title} {...item} />)}
+    </div>
   );
 };
 
@@ -133,18 +79,43 @@ export const DATABASES = [
 
 <div className="grid grid-cols-1 md:grid-cols-2" style={{ gap: '16px', margin: '20px 0 28px' }}>
 <a href="https://github.com/ClickHouse/ClickStack" target="_blank" rel="noreferrer" className="cs-card-link" style={{ textDecoration: 'none', color: 'inherit' }}>
-  <div className="cs-card" style={{ display: 'flex', alignItems: 'center', gap: '20px', padding: '20px', borderRadius: '12px', border: '1px solid rgba(128,128,128,0.2)' }}>
-    <img src="/images/clickstack/clickstack-mark.svg" alt="ClickStack logo" width="52" height="52" style={{ width: 52, height: 52, objectFit: 'contain', margin: 0 }} />
-    <div><strong>ClickHouse/ClickStack ↗</strong><div style={{ marginTop: '6px', fontSize: '14px' }}>Explore the code and contribute on GitHub.</div></div>
+  <div className="cs-feature-card">
+    <img src="/images/clickstack/clickstack-icon-dark.svg" alt="ClickStack logo" className="cs-feature-logo cs-clickstack-logo" />
+    <div><strong className="cs-feature-title">ClickHouse/ClickStack ↗</strong><div className="cs-feature-copy">Explore the code and contribute on GitHub.</div></div>
   </div>
 </a>
 <a href="/clickstack/observability" className="cs-card-link" style={{ textDecoration: 'none', color: 'inherit' }}>
-  <div className="cs-card" style={{ display: 'flex', alignItems: 'center', gap: '20px', padding: '20px', borderRadius: '12px', border: '1px solid rgba(128,128,128,0.2)' }}>
-    <img src="/images/icons/icon-clickhouse-cloud.svg" alt="ClickHouse Cloud icon" width="52" height="52" style={{ width: 52, height: 52, objectFit: 'contain', margin: 0 }} />
-    <div><strong>Explore ClickHouse Observability</strong><div style={{ marginTop: '6px', fontSize: '14px' }}>The easiest way to start monitoring your applications and infrastructure is with our fully managed observability service.</div></div>
+  <div className="cs-feature-card">
+    <img src="/images/icons/icon-clickhouse-cloud.svg" alt="ClickHouse Cloud icon" className="cs-feature-logo" />
+    <div><strong className="cs-feature-title">Explore ClickHouse Observability</strong><div className="cs-feature-copy">The easiest way to start monitoring your applications and infrastructure is with our fully managed observability service.</div></div>
   </div>
 </a>
 </div>
+
+<style>{`
+  .cs-card { aspect-ratio: 1 / 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; padding: 16px; border: 1px solid #e0e0e0; border-radius: 12px; background: #fff; box-shadow: 0 1px 3px rgba(0,0,0,.1); cursor: pointer; }
+  .dark .cs-card { border-color: rgba(255,255,255,.12); background: rgba(65,65,65,.5); box-shadow: 0 1px 3px rgba(0,0,0,.2); }
+  .cs-card-logo { width: 56px; height: 56px; flex-shrink: 0; display: grid; place-items: center; }
+  .cs-card-logo img { display: block; max-width: 56px; max-height: 56px; object-fit: contain; margin: 0; }
+  .cs-card-logo-dark { display: none !important; }
+  .dark .cs-card-logo-light { display: none !important; }
+  .dark .cs-card-logo-dark { display: block !important; }
+  .dark .cs-card-logo > img:not(.cs-card-logo-light):not(.cs-card-logo-dark) { filter: brightness(0) invert(1); }
+  .cs-card-abbr { width: 56px; height: 56px; display: grid; place-items: center; border-radius: 8px; background: rgba(0,0,0,.06); color: #555; font-size: 16px; font-weight: 700; letter-spacing: -.5px; }
+  .dark .cs-card-abbr { background: rgba(255,255,255,.1); color: #d4d4d4; }
+  .cs-card-title { color: #111; font-size: 14px; font-weight: 600; line-height: 1.3; text-align: center; text-decoration: none; }
+  .dark .cs-card-title { color: #fff; }
+  .cs-card:hover { transform: translateY(-2px); box-shadow: 0 4px 12px rgba(0,0,0,.15) !important; }
+  .dark .cs-card:hover { box-shadow: 0 4px 12px rgba(0,0,0,.35) !important; }
+  .dark .cs-clickstack-logo { filter: brightness(0) invert(1); }
+  .cs-feature-card { display: flex; align-items: center; gap: 20px; padding: 20px; min-height: 148px; border: 1px solid #e0e0e0; border-radius: 12px; background: #fff; box-shadow: 0 1px 3px rgba(0,0,0,.1); }
+  .dark .cs-feature-card { border-color: rgba(255,255,255,.12); background: rgba(65,65,65,.5); box-shadow: 0 1px 3px rgba(0,0,0,.2); }
+  .cs-feature-logo { width: 52px; height: 52px; flex: 0 0 auto; object-fit: contain; margin: 0; }
+  .cs-feature-title { color: #111; font-size: 16px; line-height: 1.3; }
+  .cs-feature-copy { margin-top: 6px; color: #555; font-size: 14px; line-height: 1.5; }
+  .dark .cs-feature-title { color: #fff; }
+  .dark .cs-feature-copy { color: #b4b4b4; }
+`}</style>
 
 <h2 noAnchor>What do you want to monitor?</h2>
 
