@@ -1,0 +1,154 @@
+---
+import Icon from "@cloudflare/nimbus-docs/components/Icon.astro";
+import { withBase } from "@/lib/base";
+
+interface Props {
+  currentPath: string;
+}
+
+const { currentPath } = Astro.props;
+const normalizedPath = currentPath.replace(/\/$/, "");
+const isClickStack = /\/clickstack(?:\/|$)/.test(normalizedPath);
+const isManaged = /\/clickstack\/(?:observability|self-configured)(?:\/|$)/.test(normalizedPath);
+const selected = isManaged
+  ? { label: "ClickHouse Observability", icon: "/images/icons/icon-clickhouse-observability.svg" }
+  : { label: "ClickStack (OSS)", icon: "/images/clickstack/clickstack-icon-dark.svg" };
+
+const products = [
+  {
+    label: "ClickHouse Observability",
+    href: withBase("/clickstack/observability"),
+    icon: "/images/icons/icon-clickhouse-observability.svg",
+    active: isManaged,
+  },
+  {
+    label: "ClickStack (OSS)",
+    href: withBase("/clickstack"),
+    icon: "/images/clickstack/clickstack-icon-dark.svg",
+    active: !isManaged,
+  },
+];
+---
+
+{isClickStack && (
+  <details class="ch-product-switcher" open data-product-switcher>
+    <summary class="ch-product-switcher-trigger">
+      <span class="ch-product-switcher-icon"><img src={withBase(selected.icon)} alt="" /></span>
+      <span>{selected.label}</span>
+      <Icon name="ph:caret-right" class="ch-product-switcher-chevron" aria-hidden="true" />
+    </summary>
+    <div class="ch-product-switcher-menu">
+      {products.map((product) => (
+        <a
+          href={product.href}
+          aria-current={product.active ? "page" : undefined}
+          class:list={["ch-product-switcher-item", product.active && "active"]}
+        >
+          <span class="ch-product-switcher-icon"><img src={withBase(product.icon)} alt="" /></span>
+          <span>{product.label}</span>
+          {product.active && <Icon name="ph:check-bold" class="ch-product-switcher-check" aria-hidden="true" />}
+        </a>
+      ))}
+    </div>
+  </details>
+)}
+
+<style>
+  .ch-product-switcher {
+    position: relative;
+    z-index: 1;
+    flex: 0 0 auto;
+    margin: 0 29px 10px 27px;
+  }
+
+  .ch-product-switcher-trigger {
+    display: flex;
+    min-height: 76px;
+    align-items: center;
+    gap: 16px;
+    padding: 12px 16px;
+    border: 1px solid var(--nb-border-strong);
+    border-radius: 8px;
+    color: var(--nb-foreground);
+    cursor: pointer;
+    font-size: 16px;
+    font-weight: 600;
+    line-height: 1.35;
+    list-style: none;
+  }
+
+  .ch-product-switcher-trigger::-webkit-details-marker { display: none; }
+
+  .ch-product-switcher-icon {
+    display: grid;
+    width: 48px;
+    height: 48px;
+    flex: 0 0 auto;
+    place-items: center;
+    border: 1px solid var(--nb-border-strong);
+    border-radius: 12px;
+    background: var(--nb-card);
+  }
+
+  .ch-product-switcher-icon img {
+    width: 24px;
+    height: 24px;
+    object-fit: contain;
+  }
+
+  .ch-product-switcher-icon img[src*="icon-clickhouse-observability"] { filter: invert(1); }
+
+  .ch-product-switcher-chevron {
+    width: 18px;
+    height: 18px;
+    margin-left: auto;
+    color: var(--nb-muted-foreground);
+    transform: rotate(-90deg);
+    transition: transform 150ms ease;
+  }
+
+  .ch-product-switcher[open] .ch-product-switcher-chevron { transform: rotate(90deg); }
+
+  .ch-product-switcher-menu {
+    display: grid;
+    gap: 4px;
+    margin-top: 8px;
+    padding: 8px;
+    border: 1px solid var(--nb-border-strong);
+    border-radius: 14px;
+    background: var(--nb-card);
+    box-shadow: var(--ch-nav-dropdown-shadow);
+  }
+
+  .ch-product-switcher-item {
+    display: flex;
+    min-height: 72px;
+    align-items: center;
+    gap: 16px;
+    padding: 8px;
+    border-radius: 7px;
+    color: var(--nb-foreground);
+    font-size: 16px;
+    font-weight: 500;
+    line-height: 1.35;
+    text-decoration: none;
+  }
+
+  .ch-product-switcher-item:hover,
+  .ch-product-switcher-item:focus-visible,
+  .ch-product-switcher-item.active { background: var(--ch-selected-background); }
+
+  .ch-product-switcher-item.active { font-weight: 600; }
+
+  .ch-product-switcher-check {
+    width: 22px;
+    height: 22px;
+    margin-left: auto;
+  }
+
+  [data-mode="dark"] .ch-product-switcher-icon img[src*="icon-clickhouse-observability"],
+  .dark .ch-product-switcher-icon img[src*="icon-clickhouse-observability"] { filter: none; }
+
+  [data-mode="dark"] .ch-product-switcher-icon img[src*="clickstack-icon-dark"],
+  .dark .ch-product-switcher-icon img[src*="clickstack-icon-dark"] { filter: invert(1); }
+</style>
