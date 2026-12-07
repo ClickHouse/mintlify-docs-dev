@@ -104,3 +104,59 @@ Output assertions are recorded in
 `../build/test_bootstrap_navigation_2026-12-07.log`. The preview's `dist` was
 replaced only after validation. The previous output is preserved at
 `tmp/before-housekeeping-dist`. Nothing was pushed or deployed to Vercel.
+
+
+## Monorepo fetch-only verification — 2026-12-07
+
+Result: PASS locally and on the existing Vercel staging project. This probe
+ran the intended sparse-fetch procedure independently of `build.mjs`; the normal
+bootstrap is unchanged and still needs the monorepo integration work.
+
+Pinned source: `ClickHouse/ClickHouse` commit
+`c74b35ebd3f8612ed68028eccbccbab07af188f5`.
+Probe source is retained in Git history in commit `c2c81fc62` as
+`tools/docs-preview-app/bootstrap/verify-fetch.mjs`; removed afterward to keep
+the implementation clean.
+
+| Measurement | Local | Vercel |
+| --- | ---: | ---: |
+| Initial shallow, blob-filtered fetch | 0.739 s | 0.578 s |
+| Sparse checkout | 30.341 s | 32.113 s |
+| Git pack bytes after initial fetch | 3,819,302 | 3,819,302 |
+| Git pack bytes after checkout | 367,472,177 | 367,472,177 |
+| Docs files checked out | 31,758 | 31,758 |
+| Worktree bytes | 713,830,304 | 713,830,304 |
+| Initialized submodules | 0 | 0 |
+
+Vercel created-to-ready time: 37.603 s. No previous build cache used.
+All 31,656 distinct docs blobs were present; only the root `.gitattributes`
+blob was downloaded outside the docs blob set. Initial fetch contained zero
+blobs. Checkout contained only `.git` and `docs`; 138 submodule references
+were not initialized, `.git/modules` was absent, and all three traced HTTPS
+remote calls targeted only the monorepo. Verification disabled lazy fetching.
+Pack sizes are stored Git data, not exact network traffic measurements.
+
+The test includes all docs languages and does not run Nimbus. It validates
+monorepo fetch/checkout inside Vercel, not the complete docs build duration
+or Vercel's initial Git-import clone. A small separate bootstrap repository
+is still needed to avoid that initial monorepo clone in the eventual design.
+
+The Preview was created through `POST /v13/deployments` with `target: staging`
+and three inline files (probe, minimal package, deployment-only configuration).
+No `projectSettings` override was used: its API documentation describes
+persistent settings. Normal project build settings, environment variables,
+and Git link were compared before/after and unchanged. Normal repo config
+and `build.mjs` were not edited.
+
+Deployment: https://vercel.com/clickhouse/docs-preview-bootstrap-staging/EZgGrieNDu2MtfDmqnk8SZX3TLrG
+
+Report: https://docs-preview-bootstrap-staging-flsjuycd8-clickhouse.vercel.app/report.json
+
+Local evidence (ignored artifacts):
+- `tools/docs-preview-app/build/test_fetch_only_2026-12-07.log`
+- `tools/docs-preview-app/build/test_fetch_only_vercel_full_2026-12-07.log`
+- `tmp/vercel-staging/fetch-probe-report.json`
+- `tmp/vercel-staging/fetch-probe-project-before.json` and corresponding `after` snapshot
+
+The deployed report may require Vercel authentication. The preview deployment
+is retained as evidence; the temporary script is removed in a subsequent commit.
