@@ -1,5 +1,7 @@
 import { mount } from "@cloudflare/nimbus-docs/client";
 
+let nextImageZoomId = 0;
+
 function expandableImages() {
   return document.querySelectorAll<HTMLImageElement>(
     ".docs-content img:not([data-image-zoomable])",
@@ -22,17 +24,20 @@ function decorateImages() {
     const container = image.parentElement?.closest<HTMLElement>(
       "p, figure, .ch-frame-content, [data-step] > div",
     );
-    if (!container || container.querySelector(":scope > [data-image-zoom-trigger]")) {
+    if (!container) {
       continue;
     }
 
+    const imageZoomId = String(nextImageZoomId++);
     image.dataset.imageZoomable = "";
+    image.dataset.imageZoomId = imageZoomId;
     image.tabIndex = -1;
     container.dataset.imageZoomContainer = "";
 
     const trigger = document.createElement("button");
     trigger.type = "button";
     trigger.dataset.imageZoomTrigger = "";
+    trigger.dataset.imageZoomTarget = imageZoomId;
     trigger.setAttribute("aria-label", "Expand image");
     trigger.setAttribute("aria-haspopup", "dialog");
     trigger.title = "Expand image";
@@ -45,9 +50,10 @@ function decorateImages() {
 
 mount("[data-image-zoom]", (root) => {
   const dialog = root.querySelector<HTMLDialogElement>("[data-image-zoom-dialog]");
+  const modal = root.querySelector<HTMLElement>(".ch-image-zoom-modal");
   const preview = root.querySelector<HTMLImageElement>("[data-image-zoom-preview]");
   const close = root.querySelector<HTMLButtonElement>("[data-image-zoom-close]");
-  if (!dialog || !preview || !close) return () => {};
+  if (!dialog || !modal || !preview || !close) return () => {};
   let clickedImage: HTMLImageElement | null = null;
 
   const onClick = (event: MouseEvent) => {
@@ -55,7 +61,9 @@ mount("[data-image-zoom]", (root) => {
       "[data-image-zoom-trigger]",
     );
     const image = trigger
-      ? trigger.parentElement?.querySelector<HTMLImageElement>("img[data-image-zoomable]")
+      ? trigger.parentElement?.querySelector<HTMLImageElement>(
+          `img[data-image-zoom-id="${trigger.dataset.imageZoomTarget}"]`,
+        )
       : (event.target as Element | null)?.closest<HTMLImageElement>(
           ".docs-content img[data-image-zoomable]",
         );
@@ -73,6 +81,9 @@ mount("[data-image-zoom]", (root) => {
   };
 
   const onClose = () => dialog.close();
+  const onModalBackdropClick = (event: MouseEvent) => {
+    if (event.target === modal) dialog.close();
+  };
   const onDialogClose = () => {
     preview.removeAttribute("src");
     preview.alt = "";
@@ -85,12 +96,14 @@ mount("[data-image-zoom]", (root) => {
   document.addEventListener("click", onClick);
   document.addEventListener("astro:page-load", onPageLoad);
   close.addEventListener("click", onClose);
+  modal.addEventListener("click", onModalBackdropClick);
   dialog.addEventListener("close", onDialogClose);
 
   return () => {
     document.removeEventListener("click", onClick);
     document.removeEventListener("astro:page-load", onPageLoad);
     close.removeEventListener("click", onClose);
+    modal.removeEventListener("click", onModalBackdropClick);
     dialog.removeEventListener("close", onDialogClose);
   };
 });
