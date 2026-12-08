@@ -13,7 +13,14 @@ const DEFAULT_API_KEY = "b25e5cf856ec9da60d250578b59dace8417359feeedcbc6b";
 const MINTLIFY_PREVIEW_URL =
   /^https?:\/\/private-7c7dfe99\.mintlify\.(?:app|site)\/(?:docs(?:\/|(?=[?#]|$)))?/;
 
-const topLevelTabs = ["Docs", "Changelogs", "Blogs", "Website", "GitHub"];
+const topLevelTabs = [
+  "Docs",
+  "Knowledge Base",
+  "Changelogs",
+  "Blogs",
+  "Website",
+  "GitHub",
+];
 const docsSubareas = [
   "Get started",
   "Concepts",
@@ -22,8 +29,8 @@ const docsSubareas = [
   "Cloud",
   "ClickHouse Private",
   "Managed Postgres",
-  "ClickStack",
-  "Agentic Data Stack",
+  "ClickHouse Observability",
+  "Agents",
   "chDB",
   "Kubernetes Operator",
   "ClickPipes",
@@ -40,10 +47,11 @@ const docsSubareaRules = [
   ["products/bring-your-own-cloud", "Cloud"],
   ["products/clickhouse-private", "ClickHouse Private"],
   ["products/managed-postgres", "Managed Postgres"],
-  ["products/agentic-data-stack", "Agentic Data Stack"],
+  ["agents", "Agents"],
+  ["products/agentic-data-stack", "Agents"],
   ["chdb", "chDB"],
   ["products/kubernetes-operator", "Kubernetes Operator"],
-  ["clickstack", "ClickStack"],
+  ["clickstack", "ClickHouse Observability"],
   ["integrations/clickpipes", "ClickPipes"],
   ["integrations/connectors", "Connectors"],
   ["integrations/language-clients", "Language clients"],
@@ -130,6 +138,8 @@ function searchProps(): InkeepModalSearchProps {
         if (isMintlifyPreview || /clickhouse\.com\/docs(\/|$)/.test(url)) {
           if (/\/resources\/changelogs(\/|$)/.test(url))
             tabs.push("Changelogs");
+          else if (/\/resources\/support-center(\/|$)/.test(url))
+            tabs.push("Knowledge Base");
           else {
             tabs.push("Docs");
             const subarea = docsSubarea(url);
