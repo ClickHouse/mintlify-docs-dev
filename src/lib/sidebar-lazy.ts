@@ -35,6 +35,8 @@ export type ConfigItem =
       landing?: string;
       icon?: string;
       section?: boolean;
+      /** A Mintlify dropdown owns a separate sidebar tree. */
+      railRoot?: boolean;
     };
 
 export function slugifyLabel(label: string): string {
@@ -153,6 +155,29 @@ function navigationIndex(items: ConfigItem[]): NavigationIndex {
           setLocation(link, productLocation);
       });
     });
+  });
+
+  // Preserve authored dropdown boundaries, including their full lazy-fragment
+  // paths. Labels may be translated; the generator supplies the boundary flag.
+  tabs.forEach((tab, tabIndex) => {
+    const visit = (nodes: ConfigItem[], path: string[]) => {
+      const groups = nodes.filter((item): item is ConfigGroup => "items" in item);
+      const keys = siblingKeys(groups.map((group) => group.label));
+      groups.forEach((group, index) => {
+        const railPath = [...path, keys[index]];
+        if (group.railRoot) {
+          for (const link of internalLinks([group]))
+            setLocation(link, {
+              tabIndex,
+              railItems: group.items,
+              railPath,
+              railDepth: railPath.length,
+            });
+        }
+        visit(group.items, railPath);
+      });
+    };
+    visit(tab.items, []);
   });
 
   const index = {
