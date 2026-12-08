@@ -32,15 +32,27 @@ export const PreviewFeatures = () =>
 
   function usePreviewFeatures()
   {
-    const cached = typeof window !== 'undefined' ? window.__chPreviewFeaturesCache : undefined;
-    const [previews, setPreviews] = useState(cached || []);
-    const [loading, setLoading] = useState(cached === undefined);
+    const [previews, setPreviews] = useState([]);
+    const [loading, setLoading] = useState(true);
     const [error, setError] = useState(null);
 
     useEffect(() =>
     {
+      let active = true;
+      let timedOut = false;
+      const cached = window.__chPreviewFeaturesCache;
+      if (cached)
+      {
+        setPreviews(cached);
+        setLoading(false);
+      }
+
       const controller = new AbortController();
-      const timeoutId = setTimeout(() => controller.abort(), 8000);
+      const timeoutId = setTimeout(() =>
+      {
+        timedOut = true;
+        controller.abort();
+      }, 8000);
 
       async function fetchPreviews()
       {
@@ -61,20 +73,28 @@ export const PreviewFeatures = () =>
           if (typeof window !== 'undefined')
             window.__chPreviewFeaturesCache = data.previews;
 
-          setPreviews(data.previews);
-          setError(null);
+          if (active)
+          {
+            setPreviews(data.previews);
+            setError(null);
+          }
         }
         catch (fetchError)
         {
+          if (!active || (fetchError.name === 'AbortError' && !timedOut))
+            return;
+
           if (fetchError.name !== 'AbortError')
             console.error('Unable to load preview features:', fetchError);
 
-          setError('Unable to load the current preview features. Please refresh the page and try again.');
+          if (!cached)
+            setError('Unable to load the current preview features. Please refresh the page and try again.');
         }
         finally
         {
           clearTimeout(timeoutId);
-          setLoading(false);
+          if (active)
+            setLoading(false);
         }
       }
 
@@ -82,6 +102,7 @@ export const PreviewFeatures = () =>
 
       return () =>
       {
+        active = false;
         clearTimeout(timeoutId);
         controller.abort();
       };
