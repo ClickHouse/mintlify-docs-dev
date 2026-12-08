@@ -357,6 +357,7 @@ type NimbusItem =
       landing?: string;
       icon?: string;
       section?: boolean;
+      railRoot?: boolean;
     };
 
 type NimbusGroup = Extract<NimbusItem, { items: NimbusItem[] }>;
@@ -614,6 +615,7 @@ function convertMenu(menu: Obj[], tabPath: string): NimbusItem[] {
     if (Array.isArray(m.dropdowns)) {
       const dd = (m.dropdowns as Obj[]).map((d) => ({
         label: String(d.dropdown),
+        railRoot: true,
         items: convertPages(
           (d.pages as Json[]) ?? [],
           `${tabPath} > ${label} > ${String(d.dropdown)}`,
@@ -717,6 +719,7 @@ const SECTIONS = [
   "concepts",
   "guides",
   "reference",
+  "agents",
   "products",
   "clickstack",
   "integrations",

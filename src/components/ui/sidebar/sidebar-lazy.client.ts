@@ -40,7 +40,7 @@ async function load(placeholder: HTMLElement) {
     if (!list) throw new Error("empty fragment");
     placeholder.replaceWith(list);
     bindCollapsibles(list);
-    loadOpenGroups(list);
+    await loadOpenGroups(list);
   } catch (err) {
     placeholder.setAttribute("data-nb-lazy-src", url);
     placeholder.removeAttribute("aria-busy");
@@ -48,11 +48,11 @@ async function load(placeholder: HTMLElement) {
   }
 }
 
-function loadOpenGroups(root: ParentNode) {
-  root.querySelectorAll<HTMLElement>("[data-nb-lazy-src]").forEach((placeholder) => {
+export async function loadOpenGroups(root: ParentNode): Promise<void> {
+  await Promise.all(Array.from(root.querySelectorAll<HTMLElement>("[data-nb-lazy-src]"), (placeholder) => {
     const content = placeholder.closest<HTMLElement>("[data-nb-collapsible-content]");
-    if (content?.getAttribute("data-nb-state") === "open") void load(placeholder);
-  });
+    return content?.getAttribute("data-nb-state") === "open" ? load(placeholder) : undefined;
+  }));
 }
 
 if (!window.__chSidebarLazyBound) {
@@ -70,11 +70,4 @@ if (!window.__chSidebarLazyBound) {
     },
     true,
   );
-
-  // Restored sidebar state can open a lazy group without producing a click.
-  // Populate those panels immediately so an open group never shows only its
-  // placeholder after a route swap or reload.
-  const loadRestoredGroups = () => requestAnimationFrame(() => loadOpenGroups(document));
-  document.addEventListener("astro:page-load", loadRestoredGroups);
-  loadRestoredGroups();
 }

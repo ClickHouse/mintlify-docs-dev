@@ -1,28 +1,26 @@
-# Navigation vs disk (en, generated 2026-12-04)
+# Navigation vs disk (en, generated 2026-12-07)
 
-- Tabs: 5; pages referenced by navigation: 2737; pages on disk in content sections: 2689.
-- Navigation entries without a file: 1.
-- Files not referenced by navigation (orphans, still built and reachable by URL): 19.
-- Groups whose authored order differs from alphabetical disk order: 215.
+- Tabs: 5; pages referenced by navigation: 2945; pages on disk in content sections: 2865.
+- Navigation entries without a file: 0.
+- Files not referenced by navigation (orphans, still built and reachable by URL): 18.
+- Groups whose authored order differs from alphabetical disk order: 250.
 - Navigation constructs skipped by the generator: 0.
 
 ## Navigation entries without a file
-- Products > ClickStack: clickstack
 
 ## Orphans (on disk, not in navigation)
 - clickstack/api-reference
-- clickstack/managed-onboarding/instrument-application
-- clickstack/managed-onboarding/managed-getting-started
-- clickstack/managed-onboarding/monitoring-aws-cloudwatch-logs
-- clickstack/managed-onboarding/monitoring-kubernetes
-- clickstack/managed-onboarding/setting-up-your-opentelemetry-collector
-- clickstack/managed-onboarding/tuning-clickstack-schema
+- clickstack/index
+- clickstack/observability/api-reference
+- clickstack/observability/demo-days/index
+- clickstack/observability/example-datasets/index
 - concepts/features/interfaces/odbc/index
 - integrations/language-clients/rust/index
 - products/agentic-data-stack/components/langfuse
 - products/agentic-data-stack/components/librechat
 - products/agentic-data-stack/components/mcp-server
 - products/agentic-data-stack/docker-setup
+- products/agentic-data-stack/overview
 - products/clickhouse-private/.github/pull_request_template
 - reference/AGENTS
 - reference/settings/formats
@@ -159,26 +157,61 @@
 - Products > ClickHouse Cloud > ClickHouse Private > Reference: 10 pages, authored order differs from alphabetical
 - Products > ClickHouse Cloud > ClickHouse Private > Explanation: 7 pages, authored order differs from alphabetical
 - Products > ClickHouse Cloud > ClickHouse Private: 3 pages, authored order differs from alphabetical
-- Products > ClickStack > Get started > Sample datasets: 10 pages, authored order differs from alphabetical
-- Products > ClickStack > Get started: 3 pages, authored order differs from alphabetical
-- Products > ClickStack > Features > Deployment > Open Source > Helm > v2.x: 6 pages, authored order differs from alphabetical
-- Products > ClickStack > Features > Deployment > Open Source > Helm > v1.x (deprecated): 4 pages, authored order differs from alphabetical
-- Products > ClickStack > Features > Deployment > Open Source: 6 pages, authored order differs from alphabetical
-- Products > ClickStack > Features > Deployment: 2 pages, authored order differs from alphabetical
-- Products > ClickStack > Features > Dashboards: 5 pages, authored order differs from alphabetical
-- Products > ClickStack > Features > Demo days > 2026 > August: 3 pages, authored order differs from alphabetical
-- Products > ClickStack > Features > Demo days > 2026 > July: 5 pages, authored order differs from alphabetical
-- Products > ClickStack > Features > Demo days > 2026 > June: 4 pages, authored order differs from alphabetical
-- Products > ClickStack > Features > Demo days > 2026 > May: 4 pages, authored order differs from alphabetical
-- Products > ClickStack > Features > Demo days > 2026 > April: 3 pages, authored order differs from alphabetical
-- Products > ClickStack > Features: 10 pages, authored order differs from alphabetical
-- Products > ClickStack > Managing ClickStack: 9 pages, authored order differs from alphabetical
-- Products > ClickStack > Guides > Ingesting data > Integrations: 19 pages, authored order differs from alphabetical
-- Products > ClickStack > Guides > Ingesting data > Language SDKs: 13 pages, authored order differs from alphabetical
-- Products > ClickStack > Guides > Ingesting data: 7 pages, authored order differs from alphabetical
-- Products > ClickStack > Guides > Migration guides > Migrating from Elastic: 8 pages, authored order differs from alphabetical
-- Products > ClickStack > Guides > Migration guides: 2 pages, authored order differs from alphabetical
-- Products > ClickStack > Integration partners: 4 pages, authored order differs from alphabetical
+- Products > ClickHouse Observability > ClickHouse Observability > Introduction > Sample datasets: 8 pages, authored order differs from alphabetical
+- Products > ClickHouse Observability > ClickHouse Observability > Introduction: 4 pages, authored order differs from alphabetical
+- Products > ClickHouse Observability > ClickHouse Observability > Features > Dashboards: 5 pages, authored order differs from alphabetical
+- Products > ClickHouse Observability > ClickHouse Observability > Features > Demo days > 2026 > November: 2 pages, authored order differs from alphabetical
+- Products > ClickHouse Observability > ClickHouse Observability > Features > Demo days > 2026 > October: 4 pages, authored order differs from alphabetical
+- Products > ClickHouse Observability > ClickHouse Observability > Features > Demo days > 2026 > September: 4 pages, authored order differs from alphabetical
+- Products > ClickHouse Observability > ClickHouse Observability > Features > Demo days > 2026 > August: 4 pages, authored order differs from alphabetical
+- Products > ClickHouse Observability > ClickHouse Observability > Features > Demo days > 2026 > July: 5 pages, authored order differs from alphabetical
+- Products > ClickHouse Observability > ClickHouse Observability > Features > Demo days > 2026 > June: 4 pages, authored order differs from alphabetical
+- Products > ClickHouse Observability > ClickHouse Observability > Features > Demo days > 2026 > May: 4 pages, authored order differs from alphabetical
+- Products > ClickHouse Observability > ClickHouse Observability > Features > Demo days > 2026 > April: 3 pages, authored order differs from alphabetical
+- Products > ClickHouse Observability > ClickHouse Observability > Features: 12 pages, authored order differs from alphabetical
+- Products > ClickHouse Observability > ClickHouse Observability > Administration: 3 pages, authored order differs from alphabetical
+- Products > ClickHouse Observability > ClickHouse Observability > Guides > Ingesting data > Integrations: 19 pages, authored order differs from alphabetical
+- Products > ClickHouse Observability > ClickHouse Observability > Guides > Ingesting data > Language SDKs: 14 pages, authored order differs from alphabetical
+- Products > ClickHouse Observability > ClickHouse Observability > Guides > Ingesting data: 3 pages, authored order differs from alphabetical
+- Products > ClickHouse Observability > ClickHouse Observability > Guides > Migration guides > Migrating from Elastic: 6 pages, authored order differs from alphabetical
+- Products > ClickHouse Observability > ClickHouse Observability > Guides > Migration guides: 2 pages, authored order differs from alphabetical
+- Products > ClickHouse Observability > ClickHouse Observability > Integration partners: 5 pages, authored order differs from alphabetical
+- Products > ClickHouse Observability > ClickHouse Observability > Self-managed > Configuration and schemas: 5 pages, authored order differs from alphabetical
+- Products > ClickHouse Observability > ClickHouse Observability > Self-managed > Administration: 7 pages, authored order differs from alphabetical
+- Products > ClickHouse Observability > ClickHouse Observability > Self-managed: 4 pages, authored order differs from alphabetical
+- Products > ClickHouse Observability > ClickHouse Observability > API reference > Dashboards: 6 pages, authored order differs from alphabetical
+- Products > ClickHouse Observability > ClickHouse Observability > API reference > Alerts: 5 pages, authored order differs from alphabetical
+- Products > ClickHouse Observability > ClickHouse Observability > API reference > Sources: 5 pages, authored order differs from alphabetical
+- Products > ClickHouse Observability > ClickHouse Observability > API reference > Webhooks: 5 pages, authored order differs from alphabetical
+- Products > ClickHouse Observability > ClickHouse Observability > API reference > Roles: 5 pages, authored order differs from alphabetical
+- Products > ClickHouse Observability > ClickHouse Observability > API reference > Saved searches: 5 pages, authored order differs from alphabetical
+- Products > ClickHouse Observability > ClickHouse Observability > Onboarding guides: 23 pages, authored order differs from alphabetical
+- Products > ClickHouse Observability > ClickStack (OSS) > Introduction > Sample datasets: 10 pages, authored order differs from alphabetical
+- Products > ClickHouse Observability > ClickStack (OSS) > Introduction: 4 pages, authored order differs from alphabetical
+- Products > ClickHouse Observability > ClickStack (OSS) > Features > Deployment > Helm > v2.x: 6 pages, authored order differs from alphabetical
+- Products > ClickHouse Observability > ClickStack (OSS) > Features > Deployment > Helm > v1.x (deprecated): 4 pages, authored order differs from alphabetical
+- Products > ClickHouse Observability > ClickStack (OSS) > Features > Deployment: 6 pages, authored order differs from alphabetical
+- Products > ClickHouse Observability > ClickStack (OSS) > Features > Dashboards: 5 pages, authored order differs from alphabetical
+- Products > ClickHouse Observability > ClickStack (OSS) > Features > Demo days > 2026 > November: 2 pages, authored order differs from alphabetical
+- Products > ClickHouse Observability > ClickStack (OSS) > Features > Demo days > 2026 > October: 4 pages, authored order differs from alphabetical
+- Products > ClickHouse Observability > ClickStack (OSS) > Features > Demo days > 2026 > September: 4 pages, authored order differs from alphabetical
+- Products > ClickHouse Observability > ClickStack (OSS) > Features > Demo days > 2026 > August: 4 pages, authored order differs from alphabetical
+- Products > ClickHouse Observability > ClickStack (OSS) > Features > Demo days > 2026 > July: 5 pages, authored order differs from alphabetical
+- Products > ClickHouse Observability > ClickStack (OSS) > Features > Demo days > 2026 > June: 4 pages, authored order differs from alphabetical
+- Products > ClickHouse Observability > ClickStack (OSS) > Features > Demo days > 2026 > May: 4 pages, authored order differs from alphabetical
+- Products > ClickHouse Observability > ClickStack (OSS) > Features > Demo days > 2026 > April: 3 pages, authored order differs from alphabetical
+- Products > ClickHouse Observability > ClickStack (OSS) > Features: 9 pages, authored order differs from alphabetical
+- Products > ClickHouse Observability > ClickStack (OSS) > Administration: 7 pages, authored order differs from alphabetical
+- Products > ClickHouse Observability > ClickStack (OSS) > Guides > Ingesting data > Integrations: 20 pages, authored order differs from alphabetical
+- Products > ClickHouse Observability > ClickStack (OSS) > Guides > Ingesting data > Language SDKs: 13 pages, authored order differs from alphabetical
+- Products > ClickHouse Observability > ClickStack (OSS) > Guides > Ingesting data: 7 pages, authored order differs from alphabetical
+- Products > ClickHouse Observability > ClickStack (OSS) > Guides > Migration guides > Migrating from Elastic: 8 pages, authored order differs from alphabetical
+- Products > ClickHouse Observability > ClickStack (OSS) > Guides > Migration guides: 2 pages, authored order differs from alphabetical
+- Products > ClickHouse Observability > ClickStack (OSS) > Integration partners: 5 pages, authored order differs from alphabetical
+- Products > Agents > Get started: 3 pages, authored order differs from alphabetical
+- Products > Agents > Agent Builder: 9 pages, authored order differs from alphabetical
+- Products > Agents > Manage agents: 4 pages, authored order differs from alphabetical
+- Products > Agents > Assistant: 2 pages, authored order differs from alphabetical
 - Products > chDB > Get started: 2 pages, authored order differs from alphabetical
 - Products > chDB > Language integrations: 8 pages, authored order differs from alphabetical
 - Products > chDB > DataStore: 10 pages, authored order differs from alphabetical

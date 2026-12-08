@@ -91,6 +91,31 @@ function menuEntry(item: NavItem): MenuEntry {
 function isExternal(href?: string): boolean {
   return Boolean(href && /^(https?:)?\/\//.test(href));
 }
+
+function isManagedClickStackPath(): boolean {
+  const path = currentPath.replace(/\/$/, "");
+  const observability = localHref("/clickstack/observability").replace(/\/$/, "");
+  const selfConfigured = localHref("/clickstack/self-configured").replace(/\/$/, "");
+  return path === observability
+    || path.startsWith(`${observability}/`)
+    || path === selfConfigured
+    || path.startsWith(`${selfConfigured}/`);
+}
+
+function isProductEntryActive(item: NavItem, sectionIndex: number): boolean {
+  const path = currentPath.replace(/\/$/, "");
+  const clickStack = localHref("/clickstack").replace(/\/$/, "");
+  const isClickStack = path === clickStack || path.startsWith(`${clickStack}/`);
+
+  if (item.label === "ClickHouse Observability")
+    return isClickStack && isManagedClickStackPath();
+  if (item.label === "ClickStack" && sectionIndex === 1)
+    return isClickStack && isManagedClickStackPath();
+  if (item.label === "ClickStack" && sectionIndex === 2)
+    return isClickStack && !isManagedClickStackPath();
+
+  return hasCurrentPage(item);
+}
 ---
 
 <nav aria-label={messages.navigation.primary} class="ch-header-nav">
@@ -126,11 +151,12 @@ function isExternal(href?: string): boolean {
         >
           {kind === "products" && sections.length ? (
             <div class="ch-products-grid">
-              {sections.map((section) => (
+              {sections.map((section, sectionIndex) => (
                 <section class="ch-products-column">
                   <div class="ch-nav-dropdown-heading">{section.label}</div>
                   {(section.items ?? []).map((item) => {
                     const entry = menuEntry(item);
+                    const entryActive = isProductEntryActive(item, sectionIndex);
                     const label = entry.label === "ClickHouse Cloud"
                       ? "Cloud"
                       : entry.label === "ClickHouse Observability"
@@ -140,7 +166,8 @@ function isExternal(href?: string): boolean {
                       <a
                         href={localHref(entry.href ?? "/")}
                         role="menuitem"
-                        class:list={["ch-nav-dropdown-item", entry.partner && "ch-nav-dropdown-item-partner"]}
+                        aria-current={entryActive ? "location" : undefined}
+                        class:list={["ch-nav-dropdown-item", entryActive && "active", entry.partner && "ch-nav-dropdown-item-partner"]}
                       >
                         <span class="ch-nav-dropdown-label">{label}</span>
                         {isExternal(entry.href) && <Icon name="ph:arrow-up-right" class="ch-nav-external-icon" aria-hidden="true" />}

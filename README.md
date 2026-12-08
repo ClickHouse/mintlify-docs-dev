@@ -1,4 +1,4 @@
-# Contributing to ClickHouse documentation
+# Contributing to the ClickHouse documentation
 
 This folder contains the documentation for ClickHouse.
 Content is built with [Mintlify](https://www.mintlify.com/) and hosted at [clickhouse.com/docs](https://clickhouse.com/docs).
