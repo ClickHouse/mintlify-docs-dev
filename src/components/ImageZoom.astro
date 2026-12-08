@@ -1,0 +1,159 @@
+---
+/**
+ * Adds a lightbox to documentation images after their MDX has rendered.
+ *
+ * Markdown images are plain HTML, so the client module decorates them rather
+ * than requiring authors to opt into a special component on every page.
+ */
+import { Dialog } from "@/components/ui/dialog";
+---
+
+<div data-image-zoom>
+  <Dialog data-image-zoom-dialog aria-label="Expanded image">
+    <div class="ch-image-zoom-modal">
+      <button data-image-zoom-close type="button" aria-label="Close expanded image">
+        <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+          <path d="m6 6 12 12M18 6 6 18" />
+        </svg>
+      </button>
+      <img data-image-zoom-preview alt="" />
+    </div>
+  </Dialog>
+</div>
+
+<script>
+  import "./image-zoom.client";
+</script>
+
+<style is:global>
+  .docs-content [data-image-zoom-container] {
+    position: relative;
+  }
+
+  .docs-content [data-image-zoom-trigger] {
+    position: absolute;
+    top: 0.5rem;
+    right: 0.5rem;
+    z-index: 1;
+    display: grid;
+    width: 2.25rem;
+    height: 2.25rem;
+    place-items: center;
+    border: 1px solid var(--nb-border);
+    border-radius: 0.5rem;
+    background: color-mix(in srgb, var(--nb-background) 88%, transparent);
+    color: var(--nb-foreground);
+    box-shadow: 0 1px 2px rgb(0 0 0 / 15%);
+    cursor: zoom-in;
+  }
+
+  .docs-content img[data-image-zoomable] {
+    cursor: zoom-in;
+  }
+
+  /* Images receive programmatic focus only after a pointer click, so native
+     dialog focus restoration never falls back to the document body on Escape. */
+  .docs-content img[data-image-zoomable]:focus-visible {
+    outline: none;
+  }
+
+  .docs-content [data-image-zoom-trigger]:hover {
+    background: var(--nb-background);
+  }
+
+  .docs-content [data-image-zoom-trigger]:focus-visible,
+  [data-image-zoom-close]:focus-visible {
+    outline: 2px solid var(--nb-ring);
+    outline-offset: 2px;
+  }
+
+  .docs-content [data-image-zoom-trigger] svg,
+  [data-image-zoom-close] svg {
+    width: 1.125rem;
+    height: 1.125rem;
+  }
+
+  dialog[data-image-zoom-dialog]::backdrop {
+    background: rgb(0 0 0 / 80%);
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    dialog[data-image-zoom-dialog] {
+      opacity: 0;
+      transition:
+        opacity 180ms ease-out,
+        display 180ms allow-discrete,
+        overlay 180ms allow-discrete;
+    }
+
+    dialog[data-image-zoom-dialog][open] {
+      opacity: 1;
+    }
+
+    @starting-style {
+      dialog[data-image-zoom-dialog][open] {
+        opacity: 0;
+      }
+    }
+
+    dialog[data-image-zoom-dialog][open]::backdrop {
+      animation: ch-image-zoom-backdrop-enter 180ms ease-out;
+    }
+
+    dialog[data-image-zoom-dialog][open] .ch-image-zoom-modal {
+      animation: ch-image-zoom-enter 200ms cubic-bezier(0.16, 1, 0.3, 1);
+    }
+  }
+
+  .ch-image-zoom-modal {
+    position: relative;
+    display: grid;
+    width: 100%;
+    height: 100%;
+    place-items: center;
+    padding: 2rem;
+  }
+
+  .ch-image-zoom-modal img {
+    display: block;
+    max-width: 100%;
+    max-height: 100%;
+    object-fit: contain;
+  }
+
+  [data-image-zoom-close] {
+    position: absolute;
+    top: 1rem;
+    right: 1rem;
+    z-index: 1;
+    display: grid;
+    width: 2.5rem;
+    height: 2.5rem;
+    place-items: center;
+    border: 1px solid rgb(255 255 255 / 30%);
+    border-radius: 9999px;
+    background: rgb(0 0 0 / 55%);
+    color: white;
+    cursor: pointer;
+  }
+
+  [data-image-zoom-close]:hover {
+    background: rgb(0 0 0 / 75%);
+  }
+
+  @keyframes ch-image-zoom-backdrop-enter {
+    from { background-color: transparent; }
+    to { background-color: rgb(0 0 0 / 80%); }
+  }
+
+  @keyframes ch-image-zoom-enter {
+    from {
+      opacity: 0;
+      transform: scale(0.96);
+    }
+    to {
+      opacity: 1;
+      transform: scale(1);
+    }
+  }
+</style>
