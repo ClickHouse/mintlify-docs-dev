@@ -2,7 +2,6 @@ import { mount } from "@cloudflare/nimbus-docs/client";
 
 function initPageActions(root: HTMLElement): () => void {
   const copyBtn = root.querySelector<HTMLButtonElement>("[data-nb-page-actions-copy]");
-  const downloadPdfBtn = root.querySelector<HTMLButtonElement>("[data-nb-page-actions-download-pdf]");
   const copyIcon = root.querySelector<SVGElement>("[data-nb-page-actions-copy-icon]");
   const checkIcon = root.querySelector<SVGElement>("[data-nb-page-actions-check-icon]");
   const label = root.querySelector<HTMLSpanElement>("[data-nb-page-actions-label]");
@@ -45,13 +44,13 @@ function initPageActions(root: HTMLElement): () => void {
     }
   }
 
-  if (copyBtn && mdUrl) copyBtn.addEventListener("click", handleCopyPage);
-  if (downloadPdfBtn) downloadPdfBtn.addEventListener("click", window.print);
+  if (!copyBtn || !mdUrl) return () => {};
+
+  copyBtn.addEventListener("click", handleCopyPage);
 
   return () => {
     if (resetTimer) window.clearTimeout(resetTimer);
-    if (copyBtn && mdUrl) copyBtn.removeEventListener("click", handleCopyPage);
-    if (downloadPdfBtn) downloadPdfBtn.removeEventListener("click", window.print);
+    copyBtn.removeEventListener("click", handleCopyPage);
   };
 }
 
