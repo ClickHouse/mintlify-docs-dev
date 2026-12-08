@@ -37,9 +37,34 @@ const LEGACY_IMAGE_VARIABLES: Record<string, string> = {
 export function mintlifySnippets(): Plugin {
   let root = process.cwd();
   const snippetsDir = () => path.join(root, "snippets");
+  let remoteMounts: string[] = [];
   const virtualMdxPrefix = "\0clickhouse:snippet-mdx:";
   let interactive = new Set<string>();
   let importIndex: Record<string, string> = {};
+
+  function importerPath(importer?: string): string | undefined {
+    const file = importer?.split("?")[0];
+    return file?.startsWith(virtualMdxPrefix) ? file.slice(virtualMdxPrefix.length) : file;
+  }
+
+  function isSnippetFile(file: string): boolean {
+    const snippetRoots = [
+      snippetsDir(),
+      ...remoteMounts.map((mount) => path.join(root, mount, "snippets")),
+    ];
+    return snippetRoots.some((snippetRoot) => file.startsWith(snippetRoot + path.sep));
+  }
+
+  function snippetTargets(source: string, importer?: string): string[] {
+    const relativeSource = source.slice(1);
+    const sourcePath = importerPath(importer);
+    const importerMount = sourcePath && remoteMounts.find((mount) => {
+      const mountPath = path.join(root, mount);
+      return sourcePath === mountPath || sourcePath.startsWith(mountPath + path.sep);
+    });
+    const targetRoots = importerMount ? [path.join(root, importerMount), root] : [root];
+    return targetRoots.map((targetRoot) => path.join(targetRoot, relativeSource));
+  }
 
   return {
     name: "clickhouse:mintlify-snippets",
@@ -50,16 +75,20 @@ export function mintlifySnippets(): Plugin {
       interactive = new Set(JSON.parse(fs.readFileSync(manifest, "utf8")).components as string[]);
       const indexFile = path.join(root, "src/generated/import-index.json");
       importIndex = fs.existsSync(indexFile) ? (JSON.parse(fs.readFileSync(indexFile, "utf8")) as Record<string, string>) : {};
+      const remotesFile = path.join(root, "remotes.json");
+      remoteMounts = fs.existsSync(remotesFile)
+        ? (JSON.parse(fs.readFileSync(remotesFile, "utf8")) as { remotes: Array<{ mount: string }> }).remotes.map(({ mount }) => mount)
+        : [];
     },
-    resolveId(source) {
+    resolveId(source, importer) {
       if (!source.startsWith("/snippets/")) return null;
       // Generated Astro wrappers import the underlying React implementation
       // with this query. Keep that browser request on the JSX source instead
       // of redirecting it back to the Astro wrapper below.
       if (source.endsWith(REACT_ISLAND_QUERY)) {
         const directSource = source.slice(0, -REACT_ISLAND_QUERY.length);
-        const target = path.join(root, directSource.slice(1));
-        if (!fs.existsSync(target)) throw new Error(`mintlifySnippets: ${target} not found`);
+        const target = snippetTargets(directSource, importer).find(fs.existsSync);
+        if (!target) throw new Error(`mintlifySnippets: ${directSource} not found`);
         return target + REACT_ISLAND_QUERY;
       }
       // Interactive components hydrate through generated island wrappers.
@@ -71,10 +100,12 @@ export function mintlifySnippets(): Plugin {
         const wrapper = path.join(root, "src/generated/compat-wrappers", m[1] ?? "", `${m[3]}.ts`);
         if (fs.existsSync(wrapper)) return wrapper;
       }
-      const target = path.join(root, source.slice(1));
-      const candidates = [target];
-      if (target.endsWith(".js")) candidates.push(target.slice(0, -3) + ".jsx", target.slice(0, -3) + ".tsx");
-      if (!path.extname(target)) candidates.push(target + ".jsx", target + ".mdx", target + ".tsx");
+      const candidates = snippetTargets(source, importer).flatMap((target) => {
+        const candidates = [target];
+        if (target.endsWith(".js")) candidates.push(target.slice(0, -3) + ".jsx", target.slice(0, -3) + ".tsx");
+        if (!path.extname(target)) candidates.push(target + ".jsx", target + ".mdx", target + ".tsx");
+        return candidates;
+      });
       for (const c of candidates) {
         if (!fs.existsSync(c)) continue;
         // Astro's content compiler reads physical `.mdx` files before Vite's
@@ -95,7 +126,7 @@ export function mintlifySnippets(): Plugin {
       const file = id.split("?")[0];
       if (!file.startsWith(root + path.sep) || file.includes(`${path.sep}node_modules${path.sep}`)) return null;
 
-      if (file.endsWith(".jsx") && file.startsWith(snippetsDir())) return { code: injectReact(code), map: null };
+      if (file.endsWith(".jsx") && isSnippetFile(file)) return { code: injectReact(code), map: null };
       if (file.endsWith(".mdx")) return { code: normalizeMdx(code, importIndex), map: null };
       return null;
     },
