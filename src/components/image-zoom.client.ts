@@ -52,11 +52,11 @@ mount("[data-image-zoom]", (root) => {
     const trigger = (event.target as Element | null)?.closest<HTMLButtonElement>(
       "[data-image-zoom-trigger]",
     );
-    if (!trigger) return;
-
-    const image = trigger.parentElement?.querySelector<HTMLImageElement>(
-      "img[data-image-zoomable]",
-    );
+    const image = trigger
+      ? trigger.parentElement?.querySelector<HTMLImageElement>("img[data-image-zoomable]")
+      : (event.target as Element | null)?.closest<HTMLImageElement>(
+          ".docs-content img[data-image-zoomable]",
+        );
     if (!image) return;
 
     preview.src = image.currentSrc || image.src;
