@@ -8,7 +8,7 @@ export const LogoCard = ({ title, img, imgAlt, href, external, children }) => {
     return () => observer.disconnect();
   }, []);
 
-  const base = typeof window !== "undefined" && window.location.pathname.startsWith("/docs") ? "/docs" : "";
+  const base = import.meta.env.BASE_URL.replace(/\/$/, "");
   const src = img?.startsWith("/") ? `${base}${img}` : img;
   return <a href={href} target={external ? "_blank" : undefined} rel={external ? "noreferrer" : undefined} className="cs-card-link" style={{ color: "inherit", display: "block", height: "100%", textDecoration: "none" }}>
     <div style={{ alignItems: "center", background: dark ? "rgba(65,65,65,.5)" : "#fff", border: dark ? "1px solid rgba(255,255,255,.08)" : "1px solid #e0e0e0", borderRadius: 12, boxShadow: dark ? "0 1px 3px rgba(0,0,0,.2)" : "0 1px 3px rgba(0,0,0,.1)", cursor: "pointer", display: "flex", gap: 20, height: "100%", padding: 20 }}>

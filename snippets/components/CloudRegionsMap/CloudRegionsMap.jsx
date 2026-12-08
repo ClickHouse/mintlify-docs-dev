@@ -2,9 +2,7 @@
 // Region availability follows the tables on the containing documentation page.
 export const CloudRegionsMap = () => {
   // Images rendered from JavaScript do not receive Mintlify's asset URL rewriting.
-  const assetBase = typeof window !== 'undefined' && /^\/docs(?:\/|$)/.test(window.location.pathname)
-    ? '/docs'
-    : '';
+  const assetBase = import.meta.env.BASE_URL.replace(/\/$/, '');
   const regions = [
   {
     "code": "af-south-1",
@@ -632,7 +630,7 @@ export const CloudRegionsMap = () => {
         }
       `}</style>
       <div ref={container} style={{position: 'relative', height: 543 * scale}}>
-        <div style={{position: 'relative', width: 1139, height: 543, transform: `scale(${scale})`, transformOrigin: 'top left'}}>
+        <div style={{position: 'absolute', top: 0, left: 0, width: 1139, height: 543, transform: `scale(${scale})`, transformOrigin: 'top left'}}>
           <img src={`${assetBase}/images/cloud/regions-map.png`} width="1139" height="543" alt="World map of supported cloud regions" style={{width: 1139, maxWidth: 'none', height: 543, margin: 0, pointerEvents: 'none'}} />
           {regions.map(region => {
             const isActive = matchesSearch(region) && matches(region, activeFilter);
@@ -647,7 +645,7 @@ export const CloudRegionsMap = () => {
                 <span style={{position: 'absolute', inset: 0, borderRadius: '50%', transform: 'scale(2.5)', opacity: .1, background: color, pointerEvents: 'none'}} />
                 <span style={{position: 'absolute', inset: 0, borderRadius: '50%', transform: 'scale(4)', opacity: .1, background: color, pointerEvents: 'none'}} />
               </span>
-              <span className="presence-label" style={{position: 'absolute', ...positions[region.position], translate: `0 ${region.labelOffsetY || 0}px`, padding: corner ? 5.6 : 9, whiteSpace: 'nowrap', fontSize: 17, fontWeight: 500, lineHeight: 1, opacity: showLabel ? 1 : 0, pointerEvents: showLabel ? 'auto' : 'none', textShadow: '-1px -1px 0 var(--map-bg), 1px -1px 0 var(--map-bg), -1px 1px 0 var(--map-bg), 1px 1px 0 var(--map-bg)'}}>{region.code}</span>
+              <span className="presence-label" style={{position: 'absolute', ...positions[region.position], translate: `0 ${region.labelOffsetY || 0}px`, padding: corner ? 5.6 : 9, whiteSpace: 'nowrap', fontSize: 17, fontWeight: 500, lineHeight: 1, opacity: showLabel ? 1 : 0, pointerEvents: isActive && showLabel ? 'auto' : 'none', textShadow: '-1px -1px 0 var(--map-bg), 1px -1px 0 var(--map-bg), -1px 1px 0 var(--map-bg), 1px 1px 0 var(--map-bg)'}}>{region.code}</span>
             </button>;
           })}
         </div>
