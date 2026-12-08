@@ -3114,7 +3114,8 @@
     var features = sections[path];
     if (features) {
       if (existing) existing.remove();
-      document.querySelectorAll('#content h2[id]').forEach(function (heading) {
+      // Match the article headings in both the core Mintlify site and Nimbus.
+      document.querySelectorAll('#content h2[id], article.docs-content h2[id]').forEach(function (heading) {
         var variants = features.variants.filter(function (variant) {
           // A feature in one product only drops the other product's pill.
           var hidden = variant[0] === 'Open Source' ? features.observabilityOnly : features.openSourceOnly;
