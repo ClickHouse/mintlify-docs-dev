@@ -1,0 +1,86 @@
+import { mount } from "@cloudflare/nimbus-docs/client";
+
+function expandableImages() {
+  return document.querySelectorAll<HTMLImageElement>(
+    ".docs-content img:not([data-image-zoomable])",
+  );
+}
+
+function decorateImages() {
+  for (const image of expandableImages()) {
+    // Keep navigational, decorative, and card artwork behaving as it did
+    // before. Documentation illustrations remain opt-out via this attribute.
+    if (
+      !image.src ||
+      image.hasAttribute("noZoom") ||
+      image.closest("a, [data-image-zoom-ignore]") ||
+      image.matches("[aria-hidden='true'], .ch-card-img, .ch-card-icon, .pointer-events-none")
+    ) {
+      continue;
+    }
+
+    const container = image.parentElement?.closest<HTMLElement>(
+      "p, figure, .ch-frame-content, [data-step] > div",
+    );
+    if (!container || container.querySelector(":scope > [data-image-zoom-trigger]")) {
+      continue;
+    }
+
+    image.dataset.imageZoomable = "";
+    container.dataset.imageZoomContainer = "";
+
+    const trigger = document.createElement("button");
+    trigger.type = "button";
+    trigger.dataset.imageZoomTrigger = "";
+    trigger.setAttribute("aria-label", "Expand image");
+    trigger.setAttribute("aria-haspopup", "dialog");
+    trigger.title = "Expand image";
+    trigger.innerHTML =
+      '<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' +
+      '<path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7" /></svg>';
+    container.append(trigger);
+  }
+}
+
+mount("[data-image-zoom]", (root) => {
+  const dialog = root.querySelector<HTMLDialogElement>("[data-image-zoom-dialog]");
+  const preview = root.querySelector<HTMLImageElement>("[data-image-zoom-preview]");
+  const close = root.querySelector<HTMLButtonElement>("[data-image-zoom-close]");
+  if (!dialog || !preview || !close) return () => {};
+
+  const onClick = (event: MouseEvent) => {
+    const trigger = (event.target as Element | null)?.closest<HTMLButtonElement>(
+      "[data-image-zoom-trigger]",
+    );
+    if (!trigger) return;
+
+    const image = trigger.parentElement?.querySelector<HTMLImageElement>(
+      "img[data-image-zoomable]",
+    );
+    if (!image) return;
+
+    preview.src = image.currentSrc || image.src;
+    preview.alt = image.alt;
+    if (!dialog.open) dialog.showModal();
+  };
+
+  const onClose = () => dialog.close();
+  const onDialogClose = () => {
+    preview.removeAttribute("src");
+    preview.alt = "";
+  };
+  const onPageLoad = () => decorateImages();
+
+  decorateImages();
+  document.addEventListener("click", onClick);
+  document.addEventListener("astro:page-load", onPageLoad);
+  close.addEventListener("click", onClose);
+  dialog.addEventListener("close", onDialogClose);
+
+  return () => {
+    document.removeEventListener("click", onClick);
+    document.removeEventListener("astro:page-load", onPageLoad);
+    close.removeEventListener("click", onClose);
+    dialog.removeEventListener("close", onDialogClose);
+  };
+});
