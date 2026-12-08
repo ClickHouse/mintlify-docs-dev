@@ -63,9 +63,12 @@ export function mintlifySnippets(): Plugin {
         return target + REACT_ISLAND_QUERY;
       }
       // Interactive components hydrate through generated island wrappers.
-      const m = source.match(/^\/snippets\/(?:([A-Za-z-]+)\/)?components\/([A-Za-z0-9_]+)\/\2\.jsx?$/);
-      if (m && interactive.has(m[2])) {
-        const wrapper = path.join(root, "src/generated/compat-wrappers", m[1] ?? "", `${m[2]}.ts`);
+      // Most snippet components live in a same-named directory, but a few
+      // shared components (for example ClickStackLogoCard) are files directly
+      // in `components`. Treat both forms as islands.
+      const m = source.match(/^\/snippets\/(?:([A-Za-z-]+)\/)?components\/(?:([A-Za-z0-9_]+)\/)?([A-Za-z0-9_]+)\.jsx?$/);
+      if (m && interactive.has(m[3]) && (!m[2] || m[2] === m[3])) {
+        const wrapper = path.join(root, "src/generated/compat-wrappers", m[1] ?? "", `${m[3]}.ts`);
         if (fs.existsSync(wrapper)) return wrapper;
       }
       const target = path.join(root, source.slice(1));
