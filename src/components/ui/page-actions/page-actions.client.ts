@@ -2,6 +2,7 @@ import { mount } from "@cloudflare/nimbus-docs/client";
 
 function initPageActions(root: HTMLElement): () => void {
   const copyBtn = root.querySelector<HTMLButtonElement>("[data-nb-page-actions-copy]");
+  const downloadPdfBtn = root.querySelector<HTMLButtonElement>("[data-nb-page-actions-download-pdf]");
   const copyIcon = root.querySelector<SVGElement>("[data-nb-page-actions-copy-icon]");
   const checkIcon = root.querySelector<SVGElement>("[data-nb-page-actions-check-icon]");
   const label = root.querySelector<HTMLSpanElement>("[data-nb-page-actions-label]");
@@ -9,8 +10,6 @@ function initPageActions(root: HTMLElement): () => void {
   const copyLabel = root.dataset.copyLabel ?? "Copy page";
   const copiedLabel = root.dataset.copiedLabel ?? "Copied";
   const copyFailedLabel = root.dataset.copyFailedLabel ?? "Couldn't copy";
-
-  if (!copyBtn || !mdUrl) return () => {};
 
   let resetTimer: number | undefined;
 
@@ -46,11 +45,13 @@ function initPageActions(root: HTMLElement): () => void {
     }
   }
 
-  copyBtn.addEventListener("click", handleCopyPage);
+  if (copyBtn && mdUrl) copyBtn.addEventListener("click", handleCopyPage);
+  if (downloadPdfBtn) downloadPdfBtn.addEventListener("click", window.print);
 
   return () => {
     if (resetTimer) window.clearTimeout(resetTimer);
-    copyBtn.removeEventListener("click", handleCopyPage);
+    if (copyBtn && mdUrl) copyBtn.removeEventListener("click", handleCopyPage);
+    if (downloadPdfBtn) downloadPdfBtn.removeEventListener("click", window.print);
   };
 }
 
