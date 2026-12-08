@@ -1,9 +1,7 @@
 // A static, theme-token-based port of ClickStack's overview card. Keeping it
 // free of client hooks lets Astro render it reliably during preview builds.
 export const LogoCard = ({ title, img, imgAlt, href, external, children }) => {
-  const assetBase = typeof window === "undefined" || window.location.pathname.startsWith("/docs")
-    ? "/docs"
-    : "";
+  const assetBase = import.meta.env.BASE_URL.replace(/\/$/, "");
   const withBase = (value) => value?.startsWith("/") ? `${assetBase}${value}` : value;
 
   return (
@@ -62,5 +60,8 @@ export const LogoCard = ({ title, img, imgAlt, href, external, children }) => {
     </a>
   );
 };
+
+// The filename is the public component identity used by the island wrapper.
+export const ClickStackLogoCard = LogoCard;
 
 export default LogoCard;

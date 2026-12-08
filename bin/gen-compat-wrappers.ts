@@ -23,7 +23,9 @@ const variants: Array<{ locale: string | null; snippetsRel: string; outDir: stri
 
 let count = 0;
 for (const v of variants) for (const name of list) {
-  const source = path.join(root, v.snippetsRel, name, `${name}.jsx`);
+  const nestedSource = path.join(root, v.snippetsRel, name, `${name}.jsx`);
+  const flatSource = path.join(root, v.snippetsRel, `${name}.jsx`);
+  const source = fs.existsSync(nestedSource) ? nestedSource : flatSource;
   if (!fs.existsSync(source)) {
     if (v.locale === null) throw new Error(`gen-compat-wrappers: ${source} not found`);
     continue;
@@ -32,7 +34,8 @@ for (const v of variants) for (const name of list) {
   fs.mkdirSync(outDir, { recursive: true });
   const code = fs.readFileSync(source, "utf8");
   const hasNamed = new RegExp(`export\\s+(?:const|function)\\s+${name}\\b`).test(code);
-  const rel = `${v.upDirs}/${v.snippetsRel}/${name}/${name}.jsx?clickhouse-react-island`;
+  const sourceRel = path.relative(path.join(root, "src", "generated", "compat-wrappers", v.locale ?? ""), source).replaceAll(path.sep, "/");
+  const rel = `${sourceRel.startsWith(".") ? sourceRel : `./${sourceRel}`}?clickhouse-react-island`;
   const clientModule = `./${name}.client`;
   count++;
   // The browser-facing island must not use the original `/snippets/**`
