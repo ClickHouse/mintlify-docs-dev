@@ -27,6 +27,7 @@ function decorateImages() {
     }
 
     image.dataset.imageZoomable = "";
+    image.tabIndex = -1;
     container.dataset.imageZoomContainer = "";
 
     const trigger = document.createElement("button");
@@ -47,6 +48,7 @@ mount("[data-image-zoom]", (root) => {
   const preview = root.querySelector<HTMLImageElement>("[data-image-zoom-preview]");
   const close = root.querySelector<HTMLButtonElement>("[data-image-zoom-close]");
   if (!dialog || !preview || !close) return () => {};
+  let clickedImage: HTMLImageElement | null = null;
 
   const onClick = (event: MouseEvent) => {
     const trigger = (event.target as Element | null)?.closest<HTMLButtonElement>(
@@ -59,6 +61,12 @@ mount("[data-image-zoom]", (root) => {
         );
     if (!image) return;
 
+    // Native dialogs return focus to the previously active element on close.
+    // Focus the clicked image first so Escape cannot send focus to <main>.
+    if (!trigger) {
+      clickedImage = image;
+      image.focus({ preventScroll: true });
+    }
     preview.src = image.currentSrc || image.src;
     preview.alt = image.alt;
     if (!dialog.open) dialog.showModal();
@@ -68,6 +76,8 @@ mount("[data-image-zoom]", (root) => {
   const onDialogClose = () => {
     preview.removeAttribute("src");
     preview.alt = "";
+    clickedImage?.focus({ preventScroll: true });
+    clickedImage = null;
   };
   const onPageLoad = () => decorateImages();
 

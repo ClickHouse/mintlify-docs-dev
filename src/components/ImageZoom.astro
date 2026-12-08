@@ -51,6 +51,12 @@ import { Dialog } from "@/components/ui/dialog";
     cursor: zoom-in;
   }
 
+  /* Images receive programmatic focus only after a pointer click, so native
+     dialog focus restoration never falls back to the document body on Escape. */
+  .docs-content img[data-image-zoomable]:focus-visible {
+    outline: none;
+  }
+
   .docs-content [data-image-zoom-trigger]:hover {
     background: var(--nb-background);
   }
@@ -69,6 +75,34 @@ import { Dialog } from "@/components/ui/dialog";
 
   dialog[data-image-zoom-dialog]::backdrop {
     background: rgb(0 0 0 / 80%);
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    dialog[data-image-zoom-dialog] {
+      opacity: 0;
+      transition:
+        opacity 180ms ease-out,
+        display 180ms allow-discrete,
+        overlay 180ms allow-discrete;
+    }
+
+    dialog[data-image-zoom-dialog][open] {
+      opacity: 1;
+    }
+
+    @starting-style {
+      dialog[data-image-zoom-dialog][open] {
+        opacity: 0;
+      }
+    }
+
+    dialog[data-image-zoom-dialog][open]::backdrop {
+      animation: ch-image-zoom-backdrop-enter 180ms ease-out;
+    }
+
+    dialog[data-image-zoom-dialog][open] .ch-image-zoom-modal {
+      animation: ch-image-zoom-enter 200ms cubic-bezier(0.16, 1, 0.3, 1);
+    }
   }
 
   .ch-image-zoom-modal {
@@ -105,5 +139,21 @@ import { Dialog } from "@/components/ui/dialog";
 
   [data-image-zoom-close]:hover {
     background: rgb(0 0 0 / 75%);
+  }
+
+  @keyframes ch-image-zoom-backdrop-enter {
+    from { background-color: transparent; }
+    to { background-color: rgb(0 0 0 / 80%); }
+  }
+
+  @keyframes ch-image-zoom-enter {
+    from {
+      opacity: 0;
+      transform: scale(0.96);
+    }
+    to {
+      opacity: 1;
+      transform: scale(1);
+    }
   }
 </style>
