@@ -3139,7 +3139,10 @@
   }
   function start() {
     render();
-    new MutationObserver(render).observe(document.body, { childList: true, subtree: true });
+    // Astro replaces the body during client-side navigation. Observe the stable
+    // document root and render once the new page and its URL are ready.
+    new MutationObserver(render).observe(document.documentElement, { childList: true, subtree: true });
+    document.addEventListener('astro:page-load', render);
     window.addEventListener('popstate', render);
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start);
