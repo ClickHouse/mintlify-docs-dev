@@ -42,12 +42,25 @@ export function mintlifySnippets(): Plugin {
   let interactive = new Set<string>();
   let importIndex: Record<string, string> = {};
 
+  function importerPath(importer?: string): string | undefined {
+    const file = importer?.split("?")[0];
+    return file?.startsWith(virtualMdxPrefix) ? file.slice(virtualMdxPrefix.length) : file;
+  }
+
+  function isSnippetFile(file: string): boolean {
+    const snippetRoots = [
+      snippetsDir(),
+      ...remoteMounts.map((mount) => path.join(root, mount, "snippets")),
+    ];
+    return snippetRoots.some((snippetRoot) => file.startsWith(snippetRoot + path.sep));
+  }
+
   function snippetTargets(source: string, importer?: string): string[] {
     const relativeSource = source.slice(1);
-    const importerPath = importer?.split("?")[0];
-    const importerMount = importerPath && remoteMounts.find((mount) => {
+    const sourcePath = importerPath(importer);
+    const importerMount = sourcePath && remoteMounts.find((mount) => {
       const mountPath = path.join(root, mount);
-      return importerPath === mountPath || importerPath.startsWith(mountPath + path.sep);
+      return sourcePath === mountPath || sourcePath.startsWith(mountPath + path.sep);
     });
     const targetRoots = importerMount ? [path.join(root, importerMount), root] : [root];
     return targetRoots.map((targetRoot) => path.join(targetRoot, relativeSource));
@@ -110,7 +123,7 @@ export function mintlifySnippets(): Plugin {
       const file = id.split("?")[0];
       if (!file.startsWith(root + path.sep) || file.includes(`${path.sep}node_modules${path.sep}`)) return null;
 
-      if (file.endsWith(".jsx") && file.startsWith(snippetsDir())) return { code: injectReact(code), map: null };
+      if (file.endsWith(".jsx") && isSnippetFile(file)) return { code: injectReact(code), map: null };
       if (file.endsWith(".mdx")) return { code: normalizeMdx(code, importIndex), map: null };
       return null;
     },
