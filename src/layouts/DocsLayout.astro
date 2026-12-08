@@ -123,8 +123,8 @@ const messages = uiStrings(currentLocale);
             </aside>
           )}
 
-          {/* Sidebar state restore — pre-sets data attributes before the
-              disclosure module loads so collapsed/scrolled state survives nav.
+          {/* Sidebar disclosure restore — pre-sets data attributes before the
+              disclosure module loads so open state survives navigation.
               The `aria-hidden` attribute keeps Astro from bundling this as a
               deferred module: it MUST stay inline to run before the disclosure
               mounts, else the first click sees stale state.
@@ -133,12 +133,6 @@ const messages = uiStrings(currentLocale);
           {showSidebar && (
           <script aria-hidden="true">
           (function () {
-            function centerActive(sidebar, active) {
-              const sr = sidebar.getBoundingClientRect();
-              const ar = active.getBoundingClientRect();
-              sidebar.scrollTop += ar.top - sr.top - sr.height / 2 + ar.height / 2;
-            }
-
             function setGroupOpen(group, open) {
               const trigger = Array.from(group.querySelectorAll("[data-nb-collapsible-trigger]"))
                 .find((candidate) => candidate.closest("[data-nb-sidebar-group]") === group);
@@ -200,28 +194,11 @@ const messages = uiStrings(currentLocale);
                       for (const group of groups) {
                         const value = open[groupKey(group)];
                         if (typeof value === "boolean") {
-                          setGroupOpen(group, value);
+                          setGroupOpen(group, value || Boolean(group.querySelector("[aria-current='page']")));
                         }
                       }
                     }
                   }
-                }
-
-                const active = scrollHost.querySelector("[aria-current='page']");
-
-                const storedScroll = raw && state && typeof state.scroll === "number"
-                  ? state.scroll
-                  : undefined;
-                if (typeof storedScroll === "number") {
-                  scrollHost.scrollTop = storedScroll;
-                  // Sidebar disclosures are mounted after `astro:after-swap`.
-                  // Reapply on the next frame so their layout cannot displace
-                  // the exact position captured from the previous route.
-                  requestAnimationFrame(() => {
-                    scrollHost.scrollTop = storedScroll;
-                  });
-                } else if (active) {
-                  centerActive(scrollHost, active);
                 }
               } catch (_) {}
             }

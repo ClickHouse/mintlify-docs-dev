@@ -100,27 +100,6 @@ const llmsUrl = Astro.site
           targetDocument.documentElement.dataset.inputModality = inputModality;
         };
 
-        const carrySidebarScroll = (targetDocument) => {
-          const current = document.querySelector("#desktop-sidebar .ch-sidebar-scroll");
-          const incoming = targetDocument.querySelector("#desktop-sidebar .ch-sidebar-scroll");
-          if (current && incoming) {
-            incoming.setAttribute("data-nb-restore-scroll-top", String(current.scrollTop));
-          }
-        };
-
-        const restoreSidebarScroll = () => {
-          const sidebar = document.querySelector("#desktop-sidebar .ch-sidebar-scroll");
-          const raw = sidebar?.getAttribute("data-nb-restore-scroll-top");
-          if (!sidebar || raw === null) return;
-          const top = Number(raw);
-          if (!Number.isFinite(top)) return;
-          const restore = () => {
-            sidebar.scrollTop = top;
-          };
-          restore();
-          requestAnimationFrame(restore);
-        };
-
         applyTheme();
         applyInputModality();
         document.addEventListener(
@@ -147,12 +126,10 @@ const llmsUrl = Astro.site
         document.addEventListener("astro:before-swap", (event) => {
           applyTheme(event.newDocument);
           applyInputModality(event.newDocument);
-          carrySidebarScroll(event.newDocument);
         });
         document.addEventListener("astro:after-swap", () => {
           applyTheme();
           applyInputModality();
-          restoreSidebarScroll();
         });
         media.addEventListener("change", () => {
           if (readPref() === "system") applyTheme();

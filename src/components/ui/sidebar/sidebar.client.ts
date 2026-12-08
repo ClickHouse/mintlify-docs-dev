@@ -1,6 +1,8 @@
 /** Sidebar runtime: filter, persistence, "/" shortcut. */
 
 import { mount } from "@cloudflare/nimbus-docs/client";
+import { loadOpenGroups } from "./sidebar-lazy.client";
+import { revealActiveSidebarLink } from "./sidebar-scroll";
 
 const STORAGE_KEY = "sidebar-state";
 
@@ -34,6 +36,22 @@ function groupKey(group: HTMLElement): string {
 export function initSidebar(root: HTMLElement): () => void {
   const teardowns: Array<() => void> = [];
   const persist = root.hasAttribute("data-nb-sidebar-persist");
+  let storedScroll: number | undefined;
+  if (persist) {
+    try {
+      const state = JSON.parse(sessionStorage.getItem(STORAGE_KEY) ?? "null");
+      if (state?.hash === root.dataset.nbSidebarHash && Number.isFinite(state.scroll)) {
+        storedScroll = state.scroll;
+      }
+    } catch {}
+  }
+
+  // The incoming document carries the live offset during an Astro swap;
+  // session storage is used only when loading a document from scratch.
+  if (root.dataset.chSidebarScroll !== undefined) {
+    storedScroll = Number(root.dataset.chSidebarScroll);
+    delete root.dataset.chSidebarScroll;
+  }
 
   const filterTeardown = initFilter(root);
   if (filterTeardown) teardowns.push(filterTeardown);
@@ -42,6 +60,21 @@ export function initSidebar(root: HTMLElement): () => void {
     const persistTeardown = initPersistence(root);
     if (persistTeardown) teardowns.push(persistTeardown);
   }
+
+  // Nimbus mounts on initial load and astro:page-load. Wait for restored lazy
+  // groups before measuring, then reveal only an offscreen active link. Never
+  // use scrollIntoView here: it can also move the document away from a badge's
+  // destination heading.
+  let cancelled = false;
+  const frame = requestAnimationFrame(async () => {
+    await loadOpenGroups(root);
+    if (cancelled) return;
+    if (persist) revealActiveSidebarLink(root, storedScroll);
+  });
+  teardowns.push(() => {
+    cancelled = true;
+    cancelAnimationFrame(frame);
+  });
 
   return () => teardowns.forEach((t) => t());
 }
@@ -215,7 +248,6 @@ function initPersistence(root: HTMLElement): (() => void) | null {
     if (document.visibilityState === "hidden") save();
   }
   document.addEventListener("visibilitychange", handleVisibility);
-  document.addEventListener("astro:before-swap", save);
   window.addEventListener("pagehide", save);
 
   let raf = 0;
@@ -226,10 +258,13 @@ function initPersistence(root: HTMLElement): (() => void) | null {
   scrollHost.addEventListener("scroll", handleScroll);
 
   return () => {
+    // Nimbus tears down mounted components on astro:before-swap, before a
+    // listener registered by this component would run. Save synchronously here
+    // so the destination receives the outgoing tree's actual scroll position.
+    save();
     observer.disconnect();
     root.removeEventListener("click", handleLandingPageClick);
     document.removeEventListener("visibilitychange", handleVisibility);
-    document.removeEventListener("astro:before-swap", save);
     window.removeEventListener("pagehide", save);
     scrollHost.removeEventListener("scroll", handleScroll);
     cancelAnimationFrame(raf);
@@ -263,5 +298,17 @@ function initPersistence(root: HTMLElement): (() => void) | null {
     desktopInput.focus();
   });
 })();
+
+// Transfer position only between identical navigation trees. Register before
+// mount so this runs while the outgoing sidebar is still mounted.
+document.addEventListener("astro:before-swap", (event) => {
+  const current = document.querySelector<HTMLElement>("[data-nb-sidebar-persist]");
+  const incoming = (event as Event & { newDocument: Document }).newDocument
+    .querySelector<HTMLElement>("[data-nb-sidebar-persist]");
+  const host = current?.closest<HTMLElement>(".ch-sidebar-scroll");
+  if (host && current && incoming && current.dataset.nbSidebarHash === incoming.dataset.nbSidebarHash) {
+    incoming.dataset.chSidebarScroll = String(host.scrollTop);
+  }
+});
 
 mount("[data-nb-sidebar]", initSidebar);
