@@ -76,8 +76,10 @@ function render(locale: string): string {
       /(export const McpLink = \(\{ children \}\) => \{\r?\n)\s+const assetBase = [^\r\n]+;\r?\n/,
       "$1",
     )
-    .replaceAll("withDocsBase(", "withBase(")
-    .replace(/\s+onClick=\{\(event\) => navigateTo\(event, [^)]+\)\}/g, "");
+    .replaceAll("withDocsBase(", "homepageHref(")
+    .replaceAll(" onClick={(event) => navigateTo(event, resolvedHref)}", "")
+    .replaceAll(" onClick={(event) => navigateTo(event, href)}", "")
+    .replaceAll(" onClick={(event) => navigateTo(event, homepageHref(link.href))}", "");
   if (rewrittenDefinitions.includes("ch-mcp-icon")) {
     throw new Error(`Could not replace the homepage MCP icon in ${file}`);
   }
@@ -85,6 +87,7 @@ function render(locale: string): string {
     + `import * as React from "react";\n`
     + `import { useEffect, useRef, useState } from "react";\n\n`
     + `import { withBase } from "@/lib/base";\n\n`
+    + `const homepageHref = (href) => withBase(href.replace(/\\/index(?=[?#]|$)/, ""));\n\n`
     + `${rewrittenDefinitions}\n\n`
     + `const homepageStyle = ${JSON.stringify(style)};\n\n`
     + `export default function Homepage() {\n`
