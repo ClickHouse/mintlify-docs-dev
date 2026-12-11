@@ -158,9 +158,12 @@
   }
 
   function injectStyles() {
-    if (document.getElementById("ch-footer-styles")) return;
-    var style = document.createElement("style");
-    style.id = "ch-footer-styles";
+    var style = document.getElementById("ch-footer-styles");
+    if (style && style.textContent) return;
+    if (!style) {
+      style = document.createElement("style");
+      style.id = "ch-footer-styles";
+    }
     style.textContent =
       "" +
       "#" +
@@ -316,7 +319,7 @@
       ".dark #" +
       FOOTER_ID +
       " [data-logo] svg * { fill: #fff; }";
-    document.head.appendChild(style);
+    if (!style.parentElement) document.head.appendChild(style);
   }
 
   function buildFooterHtml() {

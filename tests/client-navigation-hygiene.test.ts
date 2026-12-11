@@ -13,6 +13,7 @@ test("ClientRouter navigation keeps the legacy anchor clearance and persistent c
   assert.doesNotMatch(layout, /window\.scrollTo/);
   assert.doesNotMatch(layout, /historyScroll/);
   assert.match(layout, /astro:after-swap/);
+  assert.match(layout, /<style is:inline id="ch-footer-styles" transition:persist="clickhouse-footer-styles"><\/style>/);
   assert.match(layout, /<footer id="ch-custom-footer" transition:persist="clickhouse-footer"><\/footer>/);
   const footer = read("_site/customizations/custom-footer.js");
   assert.match(footer, /data-ch-custom-footer-ready/);
