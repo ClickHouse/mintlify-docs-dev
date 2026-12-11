@@ -24,6 +24,7 @@ import ImageZoom from "@/components/ImageZoom.astro";
 import type { DocsPageProps } from "@cloudflare/nimbus-docs/types";
 import { getVersionStatus, getVersionAlternates } from "@cloudflare/nimbus-docs";
 import { withBase } from "@/lib/base";
+import { parseInlineCode } from "@/lib/inline-code";
 import { config } from "virtual:nimbus/config";
 import { uiStrings } from "@/lib/ui-strings.server";
 
@@ -97,6 +98,7 @@ const hasContentFooter = Astro.slots.has("content-footer");
 const hasPagination = Astro.slots.has("pagination");
 const pageBreadcrumb = breadcrumbs.length > 1 ? breadcrumbs.at(-2) : breadcrumbs.at(0);
 const messages = uiStrings(currentLocale);
+const titleParts = parseInlineCode(title);
 ---
 
 <BaseLayout title={title} description={description} noindex={noindex || draft} markdownUrl={markdownUrl} socialImage={socialImage} lastUpdated={lastUpdated} head={head} collection={collection} entryId={entryId} lang={lang} alternates={alternates} canonicalUrl={canonicalUrl}>
@@ -241,7 +243,9 @@ const messages = uiStrings(currentLocale);
                 ) : (
                   <Fragment>
                     <div id="ch-page-ask-row" class="ch-document-title">
-                      <h1 id="page-title" class="text-foreground mb-0 leading-tight [text-wrap:balance]" style={`font-size:var(--nb-h1-size);font-weight:var(--nb-h1-weight);letter-spacing:var(--nb-h1-tracking)`}>{title}</h1>
+                      <h1 id="page-title" class="text-foreground mb-0 leading-tight [text-wrap:balance]" style={`font-size:var(--nb-h1-size);font-weight:var(--nb-h1-weight);letter-spacing:var(--nb-h1-tracking)`}>
+                        {titleParts.map((part) => part.kind === "code" ? <code>{part.value}</code> : part.value)}
+                      </h1>
                       {draft && <Badge text={messages.status.draft} variant="warning" size="medium" />}
                       <AskAiButton page pageTitle={title} currentLocale={currentLocale} />
                     </div>
