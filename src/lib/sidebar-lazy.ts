@@ -9,7 +9,7 @@
  * top level is already the active tab's children) agree.
  */
 import type { SidebarItem } from "@cloudflare/nimbus-docs/types";
-import { withBase } from "./base";
+import { stripBase, withBase } from "./base";
 
 /** Groups with fewer children than this are rendered inline even when collapsed. */
 export const LAZY_MIN_CHILDREN = 6;
@@ -82,15 +82,16 @@ type NavigationIndex = {
 
 const navigationIndexes = new WeakMap<ConfigItem[], NavigationIndex>();
 const normPath = (value: string): string => value.replace(/\/+$/, "") || "/";
+const routePath = (value: string): string => normPath(stripBase(value));
 
 function internalLinks(nodes: ConfigItem[]): string[] {
   const links: string[] = [];
   for (const node of nodes) {
     if ("items" in node) {
-      if (node.landing) links.push(normPath(withBase(node.landing)));
+      if (node.landing) links.push(routePath(node.landing));
       links.push(...internalLinks(node.items));
     } else if (!/^(https?:)?\/\//.test(node.link)) {
-      links.push(normPath(withBase(node.link)));
+      links.push(routePath(node.link));
     }
   }
   return links;
@@ -135,24 +136,25 @@ function navigationIndex(items: ConfigItem[]): NavigationIndex {
       for (const link of internalLinks([topGroup]))
         setLocation(link, topLocation);
 
-      // Products is the third authored tab. Use its stable position because
-      // GT translates the visible tab label in locale navigation trees.
-      if (tabIndex !== 2) return;
-      const productGroups = topGroup.items.filter(
+      // Products always uses presentational menu sections above the entries
+      // that own a sidebar rail. Only some Database locales have that wrapper;
+      // the generator marks it so already-rooted locale groups stay intact.
+      if (tabIndex !== 2 && !(tabIndex === 1 && topGroup.section)) return;
+      const sectionGroups = topGroup.items.filter(
         (item): item is ConfigGroup => "items" in item,
       );
-      const productKeys = siblingKeys(
-        productGroups.map((group) => group.label),
+      const sectionKeys = siblingKeys(
+        sectionGroups.map((group) => group.label),
       );
-      productGroups.forEach((productGroup, productIndex) => {
-        const productLocation = {
+      sectionGroups.forEach((sectionGroup, sectionIndex) => {
+        const sectionLocation = {
           tabIndex,
-          railItems: productGroup.items,
-          railPath: [topKeys[topIndex], productKeys[productIndex]],
+          railItems: sectionGroup.items,
+          railPath: [topKeys[topIndex], sectionKeys[sectionIndex]],
           railDepth: 2,
         };
-        for (const link of internalLinks([productGroup]))
-          setLocation(link, productLocation);
+        for (const link of internalLinks([sectionGroup]))
+          setLocation(link, sectionLocation);
       });
     });
   });
@@ -307,7 +309,12 @@ export function buildRailFromConfig(
   currentPath: string,
   keyPrefix: string[] = [],
 ): SidebarItem[] {
-  const target = normPath(currentPath);
+  // Astro can expose a pathname either with or without the configured base,
+  // depending on whether this runs during a static build or at the deployed
+  // URL. Index routes in their base-less form so both `/concepts` and
+  // `/docs/concepts` select the Concepts rail instead of falling back to the
+  // entire Database menu.
+  const target = routePath(currentPath);
   const index = navigationIndex(items);
   const location = index.locations.get(target);
   const railItems = location?.railItems ?? index.tabs[0]?.items;
@@ -319,13 +326,13 @@ export function buildRailFromConfig(
     let any = false;
     for (const n of nodes) {
       if (n.type === "link") {
-        if (normPath(n.href) === target) {
+        if (routePath(n.href) === target) {
           (n as { isCurrent?: boolean }).isCurrent = true;
           any = true;
         }
       } else if (n.type === "group") {
         const indexHit = Boolean(
-          n.indexHref && normPath(n.indexHref) === target,
+          n.indexHref && routePath(n.indexHref) === target,
         );
         if (indexHit) n.indexIsCurrent = true;
         const hit = mark(n.children);
@@ -345,12 +352,12 @@ export function sectionsFromConfig(
   items: ConfigItem[],
   currentPath: string,
 ): Array<{ label: string; href: string; isActive: boolean }> {
-  const target = normPath(currentPath);
+  const target = routePath(currentPath);
   const index = navigationIndex(items);
   const activeTab = index.locations.get(target)?.tabIndex ?? -1;
   return index.tabs.map((tab, tabIndex) => ({
     label: tab.label,
-    href: index.firstLinks[tabIndex],
+    href: normPath(withBase(index.firstLinks[tabIndex])),
     isActive: tabIndex === activeTab,
   }));
 }
@@ -360,7 +367,7 @@ export function mobileSectionsFromConfig(
   items: ConfigItem[],
   currentPath: string,
 ) {
-  const target = normPath(currentPath);
+  const target = routePath(currentPath);
   const index = navigationIndex(items);
   const location = index.locations.get(target);
   if (!location || location.tabIndex === 0) return [];
