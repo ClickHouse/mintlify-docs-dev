@@ -137,10 +137,12 @@ const llmsUrl = Astro.site
         let historyScrollDeadline = 0;
         let historyScrollHeight = 0;
         let historyScrollStableSince = 0;
+        let historyScrollCanCancel = false;
 
         const cancelPendingHistoryScroll = (event) => {
-          if (event && !event.isTrusted) return;
+          if (event && (!event.isTrusted || !historyScrollCanCancel)) return;
           pendingHistoryScroll = undefined;
+          historyScrollCanCancel = false;
           clearTimeout(historyScrollTimer);
         };
 
@@ -158,7 +160,7 @@ const llmsUrl = Astro.site
           const reachedTarget = Math.abs(scrollX - left) <= 1 && Math.abs(scrollY - top) <= 1;
           const layoutSettled = reachedTarget && now - historyScrollStableSince >= HISTORY_SCROLL_SETTLE_MS;
           if (layoutSettled || now >= historyScrollDeadline) {
-            pendingHistoryScroll = undefined;
+            cancelPendingHistoryScroll();
             return;
           }
           historyScrollTimer = window.setTimeout(applyPendingHistoryScroll, HISTORY_SCROLL_RETRY_MS);
@@ -214,6 +216,7 @@ const llmsUrl = Astro.site
           historyScrollDeadline = performance.now() + HISTORY_SCROLL_TIMEOUT_MS;
           historyScrollHeight = 0;
           historyScrollStableSince = performance.now();
+          historyScrollCanCancel = pendingHistoryScroll !== undefined;
           applyPendingHistoryScroll();
         });
         document.addEventListener("astro:page-load", applyPendingHistoryScroll);
