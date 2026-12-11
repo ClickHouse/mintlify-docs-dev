@@ -112,26 +112,39 @@ const llmsUrl = Astro.site
         // ClientRouter restores history scroll immediately after swapping the
         // document. Late-mounted page chrome (notably the shared footer) can
         // still increase the document height after that point, causing the
-        // browser to clamp a saved position near the bottom. Remember the
-        // position for each visited URL and reapply traversal positions once
-        // the swapped page has settled. Push navigations and fragments remain
-        // under ClientRouter/browser control.
-        const historyScroll = new Map();
+        // browser to clamp a saved position near the bottom. Keep a second
+        // per-entry copy keyed by Astro's history index and reapply traversal
+        // positions once the swapped page has settled. Push navigations and
+        // fragments remain under ClientRouter/browser control.
+        const historyScrollByEntry = new Map();
+        const HISTORY_SCROLL_RETRY_MS = 50;
+        const HISTORY_SCROLL_SETTLE_MS = 2_000;
+        const HISTORY_SCROLL_TIMEOUT_MS = 10_000;
+        let currentHistoryIndex = history.state?.index;
         let pendingHistoryScroll;
-        let historyScrollFrame = 0;
+        let historyScrollTimer = 0;
+        let historyScrollDeadline = 0;
+        let historyScrollHeight = 0;
+        let historyScrollStableSince = 0;
 
         const applyPendingHistoryScroll = () => {
           if (!pendingHistoryScroll) return;
           const { left, top } = pendingHistoryScroll;
+          clearTimeout(historyScrollTimer);
+          const now = performance.now();
+          const scrollHeight = document.documentElement.scrollHeight;
+          if (scrollHeight !== historyScrollHeight) {
+            historyScrollHeight = scrollHeight;
+            historyScrollStableSince = now;
+          }
           window.scrollTo({ left, top, behavior: "instant" });
-          cancelAnimationFrame(historyScrollFrame);
-          historyScrollFrame = requestAnimationFrame(() => {
-            window.scrollTo({ left, top, behavior: "instant" });
-            historyScrollFrame = requestAnimationFrame(() => {
-              window.scrollTo({ left, top, behavior: "instant" });
-              pendingHistoryScroll = undefined;
-            });
-          });
+          const reachedTarget = Math.abs(scrollX - left) <= 1 && Math.abs(scrollY - top) <= 1;
+          const layoutSettled = reachedTarget && now - historyScrollStableSince >= HISTORY_SCROLL_SETTLE_MS;
+          if (layoutSettled || now >= historyScrollDeadline) {
+            pendingHistoryScroll = undefined;
+            return;
+          }
+          historyScrollTimer = window.setTimeout(applyPendingHistoryScroll, HISTORY_SCROLL_RETRY_MS);
         };
 
         applyTheme();
@@ -154,11 +167,19 @@ const llmsUrl = Astro.site
           true,
         );
         document.addEventListener("astro:before-preparation", (event) => {
-          historyScroll.set(event.from.href, { left: scrollX, top: scrollY });
-          pendingHistoryScroll = event.navigationType === "traverse"
-            ? historyScroll.get(event.to.href)
+          const targetHistoryIndex = history.state?.index;
+          currentHistoryIndex ??= targetHistoryIndex;
+          if (currentHistoryIndex !== undefined) {
+            historyScrollByEntry.set(currentHistoryIndex, { left: scrollX, top: scrollY });
+          }
+          pendingHistoryScroll = event.navigationType === "traverse" && targetHistoryIndex !== undefined
+            ? historyScrollByEntry.get(targetHistoryIndex)
             : undefined;
-          cancelAnimationFrame(historyScrollFrame);
+          historyScrollDeadline = performance.now() + HISTORY_SCROLL_TIMEOUT_MS;
+          historyScrollHeight = 0;
+          historyScrollStableSince = performance.now();
+          if (event.navigationType === "traverse") currentHistoryIndex = targetHistoryIndex;
+          clearTimeout(historyScrollTimer);
         });
         // ClientRouter replaces every <html> attribute with the attributes from
         // the incoming server document. Stamp the saved theme onto that
@@ -169,6 +190,7 @@ const llmsUrl = Astro.site
           applyInputModality(event.newDocument);
         });
         document.addEventListener("astro:after-swap", () => {
+          currentHistoryIndex = history.state?.index ?? currentHistoryIndex;
           applyTheme();
           applyInputModality();
           applyPendingHistoryScroll();

@@ -11,6 +11,9 @@ test("ClientRouter navigation keeps the legacy anchor clearance and persistent c
   assert.match(layout, /<ClientRouter\s*\/>/);
   assert.match(layout, /window\.__nbShellNavigationBound/);
   assert.match(layout, /event\.navigationType === "traverse"/);
+  assert.match(layout, /historyScrollByEntry\.set\(currentHistoryIndex/);
+  assert.match(layout, /historyScrollByEntry\.get\(targetHistoryIndex\)/);
+  assert.doesNotMatch(layout, /historyScrollByEntry\.(?:set|get)\(event\.(?:from|to)\.href/);
   assert.match(layout, /astro:after-swap/);
   assert.match(layout, /astro:page-load/);
   assert.match(read("src/styles/prose.css"), /scroll-margin-top:\s*180px/);
