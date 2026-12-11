@@ -20,17 +20,17 @@ test("ClientRouter navigation keeps the legacy anchor clearance and persistent c
   assert.match(sidebar, /if \(persist && storedScroll !== undefined\)[\s\S]*scrollHost\.scrollTop = storedScroll/);
   assert.match(sidebar, /astro:after-swap[\s\S]*host\.scrollTop = transferredScroll/);
   assert.match(sidebar, /sidebarNavigationScrollInFlight[\s\S]*data-ch-sidebar-preserve-scroll/);
-  assert.match(sidebar, /sidebarNavigationScrollPending = isNavigation \? scrollHost\.scrollTop : undefined/);
+  assert.match(sidebar, /const capturedScroll = scrollHost\.scrollTop;[\s\S]*sidebarNavigationScrollPending = capturedScroll/);
   assert.match(
     sidebar,
     /data-ch-sidebar-preserve-scroll[\s\S]*scrollHost\.scrollTop = storedScroll;[\s\S]*else \{[\s\S]*revealActiveSidebarLink/,
   );
   assert.doesNotMatch(sidebar, /handleLandingPageClick/);
-  assert.match(sidebar, /addEventListener\("pointerdown", handleSidebarPointerDown\)/);
-  assert.match(sidebar, /addEventListener\("keydown", handleSidebarKeyDown\)/);
+  assert.match(sidebar, /window\.addEventListener\("click", handleSidebarClick, true\)/);
+  assert.match(sidebar, /queueMicrotask[\s\S]*sidebarNavigationScrollPending = undefined/);
   const navigationHandler = sidebar.slice(
-    sidebar.indexOf("function markSidebarNavigation"),
-    sidebar.indexOf('root.addEventListener("pointerdown", handleSidebarPointerDown)'),
+    sidebar.indexOf("function handleSidebarClick"),
+    sidebar.indexOf('window.addEventListener("click", handleSidebarClick, true)'),
   );
   assert.doesNotMatch(navigationHandler, /\.click\(/);
   assert.match(

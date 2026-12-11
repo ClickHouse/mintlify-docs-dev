@@ -210,21 +210,9 @@ function initPersistence(root: HTMLElement): (() => void) | null {
     root;
   const hash = root.dataset.nbSidebarHash ?? "";
 
-  function markSidebarNavigation(target: EventTarget | null): void {
-    if (!(target instanceof Element)) return;
-    const link = target.closest<HTMLAnchorElement>("a[href]");
-    if (!link || !root.contains(link) || link.target === "_blank") return;
-
-    const destination = new URL(link.href, location.href);
-    const isNavigation =
-      destination.origin === location.origin &&
-      (destination.pathname !== location.pathname || destination.search !== location.search);
-    sidebarNavigationScrollPending = isNavigation ? scrollHost.scrollTop : undefined;
-  }
-
-  // Record the source before Astro's click interception starts the transition.
-  // Keyboard activation is captured on keydown for the same reason.
-  function handleSidebarPointerDown(event: PointerEvent): void {
+  // Window capture runs before Astro's document capture, but unlike pointerdown
+  // it only records an activation that actually reached the click stage.
+  function handleSidebarClick(event: MouseEvent): void {
     sidebarNavigationScrollPending = undefined;
     if (
       event.defaultPrevented ||
@@ -236,17 +224,30 @@ function initPersistence(root: HTMLElement): (() => void) | null {
     ) {
       return;
     }
-    markSidebarNavigation(event.target);
+
+    const target = event.target;
+    if (!(target instanceof Element)) return;
+    const link = target.closest<HTMLAnchorElement>("a[href]");
+    if (!link || !root.contains(link) || link.target === "_blank") return;
+
+    const destination = new URL(link.href, location.href);
+    const isNavigation =
+      destination.origin === location.origin &&
+      (destination.pathname !== location.pathname || destination.search !== location.search);
+    if (!isNavigation) return;
+
+    const capturedScroll = scrollHost.scrollTop;
+    sidebarNavigationScrollPending = capturedScroll;
+    // Astro consumes this synchronously from its click handler. If another
+    // handler cancels navigation, do not leak the capture into a later route.
+    queueMicrotask(() => {
+      if (sidebarNavigationScrollPending === capturedScroll) {
+        sidebarNavigationScrollPending = undefined;
+      }
+    });
   }
 
-  function handleSidebarKeyDown(event: KeyboardEvent): void {
-    if (event.defaultPrevented || event.key !== "Enter") return;
-    sidebarNavigationScrollPending = undefined;
-    markSidebarNavigation(event.target);
-  }
-
-  root.addEventListener("pointerdown", handleSidebarPointerDown);
-  root.addEventListener("keydown", handleSidebarKeyDown);
+  window.addEventListener("click", handleSidebarClick, true);
 
   function readState(): SidebarState {
     const groups = root.querySelectorAll<HTMLElement>("[data-nb-sidebar-group]");
@@ -302,8 +303,7 @@ function initPersistence(root: HTMLElement): (() => void) | null {
     // so the destination receives the outgoing tree's actual scroll position.
     save();
     observer.disconnect();
-    root.removeEventListener("pointerdown", handleSidebarPointerDown);
-    root.removeEventListener("keydown", handleSidebarKeyDown);
+    window.removeEventListener("click", handleSidebarClick, true);
     document.removeEventListener("visibilitychange", handleVisibility);
     window.removeEventListener("pagehide", save);
     scrollHost.removeEventListener("scroll", handleScroll);
