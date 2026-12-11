@@ -1,63 +1,27 @@
-# Navigation vs disk (en, generated 2026-12-04)
+# Navigation vs disk (en, generated 2026-12-07)
 
-- Tabs: 5; pages referenced by navigation: 2651; pages on disk in content sections: 2639.
+- Tabs: 5; pages referenced by navigation: 2945; pages on disk in content sections: 2865.
 - Navigation entries without a file: 0.
-- Files not referenced by navigation (orphans, still built and reachable by URL): 54.
-- Groups whose authored order differs from alphabetical disk order: 206.
-- Navigation constructs skipped by the generator: 11.
+- Files not referenced by navigation (orphans, still built and reachable by URL): 18.
+- Groups whose authored order differs from alphabetical disk order: 250.
+- Navigation constructs skipped by the generator: 0.
 
 ## Navigation entries without a file
 
 ## Orphans (on disk, not in navigation)
 - clickstack/api-reference
-- clickstack/managed-onboarding/instrument-application
-- clickstack/managed-onboarding/managed-getting-started
-- clickstack/managed-onboarding/monitoring-aws-cloudwatch-logs
-- clickstack/managed-onboarding/monitoring-kubernetes
-- clickstack/managed-onboarding/setting-up-your-opentelemetry-collector
-- clickstack/managed-onboarding/tuning-clickstack-schema
+- clickstack/index
+- clickstack/observability/api-reference
+- clickstack/observability/demo-days/index
+- clickstack/observability/example-datasets/index
 - concepts/features/interfaces/odbc/index
-- integrations/connectors/data-ingestion/etl-tools/dbt/features-and-configurations
-- integrations/connectors/data-ingestion/etl-tools/dbt/guides
-- integrations/connectors/data-ingestion/etl-tools/dbt/index
-- integrations/connectors/data-ingestion/etl-tools/dbt/materialization-materialized-view
-- integrations/connectors/data-ingestion/etl-tools/dbt/materializations
-- integrations/language-clients/cpp/index
-- integrations/language-clients/csharp/overview
-- integrations/language-clients/go/clickhouse-api
-- integrations/language-clients/go/config-reference
-- integrations/language-clients/go/configuration
-- integrations/language-clients/go/data-types
-- integrations/language-clients/go/database-sql-api
-- integrations/language-clients/go/index
-- integrations/language-clients/java/client
-- integrations/language-clients/java/date-time-guide
-- integrations/language-clients/java/index
-- integrations/language-clients/java/jdbc
-- integrations/language-clients/java/r2dbc
-- integrations/language-clients/js/index
-- integrations/language-clients/python/additional-options
-- integrations/language-clients/python/advanced-inserting
-- integrations/language-clients/python/advanced-querying
-- integrations/language-clients/python/advanced-usage
-- integrations/language-clients/python/driver-api
-- integrations/language-clients/python/index
-- integrations/language-clients/python/rust-codec
-- integrations/language-clients/python/sqlalchemy
 - integrations/language-clients/rust/index
-- products/kubernetes-operator/guides/configuration
-- products/kubernetes-operator/guides/introduction
-- products/kubernetes-operator/guides/kubernetes-events
-- products/kubernetes-operator/guides/monitoring
-- products/kubernetes-operator/guides/network-policies
-- products/kubernetes-operator/guides/scaling
-- products/kubernetes-operator/guides/storage
-- products/kubernetes-operator/guides/tls
-- products/kubernetes-operator/install/helm
-- products/kubernetes-operator/install/kubectl
-- products/kubernetes-operator/install/olm
-- products/kubernetes-operator/overview
-- products/kubernetes-operator/reference/api-reference
+- products/agentic-data-stack/components/langfuse
+- products/agentic-data-stack/components/librechat
+- products/agentic-data-stack/components/mcp-server
+- products/agentic-data-stack/docker-setup
+- products/agentic-data-stack/overview
+- products/clickhouse-private/.github/pull_request_template
 - reference/AGENTS
 - reference/settings/formats
 - reference/settings/merge-tree-settings
@@ -65,158 +29,198 @@
 - resources/develop-contribute/index
 
 ## Groups with authored order != alphabetical
-- Database > Get started > Get started > Quickstarts > All use cases: 6 pages, authored order differs from alphabetical
-- Database > Get started > Get started > Introduction: 3 pages, authored order differs from alphabetical
-- Database > Get started > Get started > Use cases: 5 pages, authored order differs from alphabetical
-- Database > Get started > Get started: 2 pages, authored order differs from alphabetical
-- Database > Get started > Setup > Self-managed > Local development: 4 pages, authored order differs from alphabetical
-- Database > Get started > Setup > Self-managed > Production server: 4 pages, authored order differs from alphabetical
-- Database > Get started > Setup: 2 pages, authored order differs from alphabetical
-- Database > Get started > Migrate > PostgreSQL: 2 pages, authored order differs from alphabetical
-- Database > Get started > Migrate > BigQuery: 3 pages, authored order differs from alphabetical
-- Database > Get started > Migrate > Snowflake: 3 pages, authored order differs from alphabetical
-- Database > Get started > Migrate > Redshift: 3 pages, authored order differs from alphabetical
-- Database > Concepts > Fundamentals: 8 pages, authored order differs from alphabetical
-- Database > Concepts > ClickHouse concepts > Materialized views: 4 pages, authored order differs from alphabetical
-- Database > Concepts > ClickHouse concepts > Dictionaries: 2 pages, authored order differs from alphabetical
-- Database > Concepts > ClickHouse concepts > Projections: 2 pages, authored order differs from alphabetical
-- Database > Concepts > ClickHouse concepts > Performance: 5 pages, authored order differs from alphabetical
-- Database > Concepts > ClickHouse concepts > Operations > Insert: 6 pages, authored order differs from alphabetical
-- Database > Concepts > ClickHouse concepts > Operations > Delete: 6 pages, authored order differs from alphabetical
-- Database > Concepts > ClickHouse concepts > Configuration > Settings: 11 pages, authored order differs from alphabetical
-- Database > Concepts > ClickHouse concepts > Configuration > Server config: 8 pages, authored order differs from alphabetical
-- Database > Concepts > ClickHouse concepts > Security and auth > TLS: 3 pages, authored order differs from alphabetical
-- Database > Concepts > ClickHouse concepts > Security and auth > External authenticators > LDAP: 2 pages, authored order differs from alphabetical
-- Database > Concepts > ClickHouse concepts > Security and auth > External authenticators: 4 pages, authored order differs from alphabetical
-- Database > Concepts > ClickHouse concepts > Security and auth: 3 pages, authored order differs from alphabetical
-- Database > Concepts > ClickHouse concepts > Backup and restore: 7 pages, authored order differs from alphabetical
-- Database > Concepts > ClickHouse concepts > Interfaces > Drivers and interfaces: 12 pages, authored order differs from alphabetical
-- Database > Concepts > ClickHouse concepts > Interfaces: 13 pages, authored order differs from alphabetical
-- Database > Concepts > ClickHouse concepts > Tools and utilities: 12 pages, authored order differs from alphabetical
-- Database > Concepts > Best practices: 12 pages, authored order differs from alphabetical
-- Database > Guides > ClickHouse guides > Data formats > JSON: 7 pages, authored order differs from alphabetical
-- Database > Guides > ClickHouse guides > Data formats: 7 pages, authored order differs from alphabetical
-- Database > Guides > ClickHouse guides > Data modelling: 10 pages, authored order differs from alphabetical
-- Database > Guides > ClickHouse guides > Performance & monitoring > Query optimization: 5 pages, authored order differs from alphabetical
-- Database > Guides > ClickHouse guides > Performance & monitoring: 3 pages, authored order differs from alphabetical
-- Database > Guides > ClickHouse guides > Deployment and scaling: 5 pages, authored order differs from alphabetical
-- Database > Guides > Use case guides > Real-time analytics > Time series: 8 pages, authored order differs from alphabetical
-- Database > Guides > Use case guides > Observability > Build your own: 7 pages, authored order differs from alphabetical
-- Database > Guides > Use case guides > Observability: 3 pages, authored order differs from alphabetical
-- Database > Guides > Use case guides > Data warehousing > Getting started: 6 pages, authored order differs from alphabetical
-- Database > Guides > Use case guides > Data warehousing > Catalogs: 11 pages, authored order differs from alphabetical
-- Database > Guides > Use case guides > AI/ML > MCP > AI agent libraries: 16 pages, authored order differs from alphabetical
-- Database > Guides > Use case guides > AI/ML > MCP: 7 pages, authored order differs from alphabetical
-- Database > Guides > Use case guides > AI/ML: 3 pages, authored order differs from alphabetical
-- Database > Reference > SQL Reference > Statements > ALTER: 25 pages, authored order differs from alphabetical
-- Database > Reference > SQL Reference > Statements > CREATE > DICTIONARY > Layouts: 13 pages, authored order differs from alphabetical
-- Database > Reference > SQL Reference > Statements > CREATE > DICTIONARY > Sources: 15 pages, authored order differs from alphabetical
-- Database > Reference > SQL Reference > Statements > CREATE > TABLE: 4 pages, authored order differs from alphabetical
-- Database > Reference > SQL Reference > Statements > CREATE: 12 pages, authored order differs from alphabetical
-- Database > Reference > SQL Reference > Statements > SELECT: 26 pages, authored order differs from alphabetical
-- Database > Reference > SQL Reference > Statements: 32 pages, authored order differs from alphabetical
-- Database > Reference > SQL Reference > Operators: 3 pages, authored order differs from alphabetical
-- Database > Reference > Data Types > Numeric types: 4 pages, authored order differs from alphabetical
-- Database > Reference > Data Types > String types: 2 pages, authored order differs from alphabetical
-- Database > Reference > Data Types > Composite types: 4 pages, authored order differs from alphabetical
-- Database > Reference > Data Types > Semi-structured types: 3 pages, authored order differs from alphabetical
-- Database > Reference > Data Types > Nullable and optional types: 2 pages, authored order differs from alphabetical
-- Database > Reference > Data Types > Specialized types: 5 pages, authored order differs from alphabetical
-- Database > Reference > Data Types > Special Data Types: 5 pages, authored order differs from alphabetical
-- Database > Reference > Engines > Table Engines > Integrations: 28 pages, authored order differs from alphabetical
-- Database > Reference > Engines > Table Engines > MergeTree Family: 13 pages, authored order differs from alphabetical
-- Database > Reference > Engines > Table Engines > Special: 19 pages, authored order differs from alphabetical
-- Database > Reference > Engines > Database Engines: 11 pages, authored order differs from alphabetical
-- Database > Reference > Functions > Regular functions > Geo: 10 pages, authored order differs from alphabetical
-- Database > Reference > Functions > Regular functions: 44 pages, authored order differs from alphabetical
-- Database > Reference > Functions > Aggregate Functions > Reference: 160 pages, authored order differs from alphabetical
-- Database > Reference > Functions > Aggregate Functions: 4 pages, authored order differs from alphabetical
-- Database > Reference > Functions > Table functions: 61 pages, authored order differs from alphabetical
-- Database > Reference > Functions > Window functions: 15 pages, authored order differs from alphabetical
-- Database > Reference > Formats > JSON: 25 pages, authored order differs from alphabetical
-- Database > Reference > Formats > TabSeparated: 7 pages, authored order differs from alphabetical
-- Database > Reference > Formats: 28 pages, authored order differs from alphabetical
-- Database > Reference > Interfaces: 2 pages, authored order differs from alphabetical
-- Database > Reference > Settings > Server Settings: 131 pages, authored order differs from alphabetical
-- Database > Reference > Settings > Session Settings: 257 pages, authored order differs from alphabetical
-- Database > Reference > Settings > MergeTree tables settings: 82 pages, authored order differs from alphabetical
-- Database > Reference > Settings > Format Settings: 17 pages, authored order differs from alphabetical
-- Database > Reference > Settings: 2 pages, authored order differs from alphabetical
-- Database > Reference > System Tables: 174 pages, authored order differs from alphabetical
-- Solutions > ClickHouse Cloud > Services and infrastructure > Plan and deploy: 6 pages, authored order differs from alphabetical
-- Solutions > ClickHouse Cloud > Services and infrastructure > Configure and scale: 9 pages, authored order differs from alphabetical
-- Solutions > ClickHouse Cloud > Services and infrastructure > Compute and storage: 6 pages, authored order differs from alphabetical
-- Solutions > ClickHouse Cloud > Services and infrastructure > Reliability and maintenance: 3 pages, authored order differs from alphabetical
-- Solutions > ClickHouse Cloud > Services and infrastructure > Production planning: 4 pages, authored order differs from alphabetical
-- Solutions > ClickHouse Cloud > Services and infrastructure: 2 pages, authored order differs from alphabetical
-- Solutions > ClickHouse Cloud > Bring Your Own Cloud > Overview: 2 pages, authored order differs from alphabetical
-- Solutions > ClickHouse Cloud > Bring Your Own Cloud > Onboarding > Network: 4 pages, authored order differs from alphabetical
-- Solutions > ClickHouse Cloud > Bring Your Own Cloud > Onboarding: 2 pages, authored order differs from alphabetical
-- Solutions > ClickHouse Cloud > Bring Your Own Cloud > Connector: 6 pages, authored order differs from alphabetical
-- Solutions > ClickHouse Cloud > Bring Your Own Cloud > Reference: 9 pages, authored order differs from alphabetical
-- Solutions > ClickHouse Cloud > Data and integrations > Data sources: 6 pages, authored order differs from alphabetical
-- Solutions > ClickHouse Cloud > Data and integrations: 3 pages, authored order differs from alphabetical
-- Solutions > ClickHouse Cloud > Connect and query: 6 pages, authored order differs from alphabetical
-- Solutions > ClickHouse Cloud > Access management > Cloud accounts and roles: 5 pages, authored order differs from alphabetical
-- Solutions > ClickHouse Cloud > Access management > Database users and permissions: 3 pages, authored order differs from alphabetical
-- Solutions > ClickHouse Cloud > Access management > Identity providers: 5 pages, authored order differs from alphabetical
-- Solutions > ClickHouse Cloud > Security and compliance > Network access > Private networking: 4 pages, authored order differs from alphabetical
-- Solutions > ClickHouse Cloud > Security and compliance > Audit logging: 5 pages, authored order differs from alphabetical
-- Solutions > ClickHouse Cloud > Security and compliance > Data security: 2 pages, authored order differs from alphabetical
-- Solutions > ClickHouse Cloud > Security and compliance > Compliance and privacy: 5 pages, authored order differs from alphabetical
-- Solutions > ClickHouse Cloud > Monitoring and backups > Monitoring: 7 pages, authored order differs from alphabetical
-- Solutions > ClickHouse Cloud > Monitoring and backups > Backups > Manage backups > Bring Your Own Backup: 3 pages, authored order differs from alphabetical
-- Solutions > ClickHouse Cloud > Monitoring and backups > Backups > Manage backups: 3 pages, authored order differs from alphabetical
-- Solutions > ClickHouse Cloud > AI tools and agents > Remote MCP: 2 pages, authored order differs from alphabetical
-- Solutions > ClickHouse Cloud > AI tools and agents > ClickHouse Agents > Agent Builder: 9 pages, authored order differs from alphabetical
-- Solutions > ClickHouse Cloud > AI tools and agents > ClickHouse Agents: 7 pages, authored order differs from alphabetical
-- Solutions > ClickHouse Cloud > AI tools and agents: 5 pages, authored order differs from alphabetical
-- Solutions > ClickHouse Cloud > Cloud API > API reference > Organization > Organization: 11 pages, authored order differs from alphabetical
-- Solutions > ClickHouse Cloud > Cloud API > API reference > Organization > User management: 8 pages, authored order differs from alphabetical
-- Solutions > ClickHouse Cloud > Cloud API > API reference > Organization > Role Management: 5 pages, authored order differs from alphabetical
-- Solutions > ClickHouse Cloud > Cloud API > API reference > Organization > UDF: 12 pages, authored order differs from alphabetical
-- Solutions > ClickHouse Cloud > Cloud API > API reference > Service > Service: 26 pages, authored order differs from alphabetical
-- Solutions > ClickHouse Cloud > Cloud API > API reference > Service > Backup: 8 pages, authored order differs from alphabetical
-- Solutions > ClickHouse Cloud > Cloud API > API reference > API keys: 5 pages, authored order differs from alphabetical
-- Solutions > ClickHouse Cloud > Cloud API > API reference > Prometheus: 5 pages, authored order differs from alphabetical
-- Solutions > ClickHouse Cloud > Cloud API > API reference > ClickPipes: 17 pages, authored order differs from alphabetical
-- Solutions > ClickHouse Cloud > Cloud API > API reference > ClickStack: 30 pages, authored order differs from alphabetical
-- Solutions > ClickHouse Cloud > Cloud API > API reference > Postgres: 17 pages, authored order differs from alphabetical
-- Solutions > ClickHouse Cloud > Billing > Marketplace: 8 pages, authored order differs from alphabetical
-- Solutions > ClickHouse Cloud > Billing > ClickPipes: 3 pages, authored order differs from alphabetical
-- Solutions > ClickHouse Cloud > Billing: 6 pages, authored order differs from alphabetical
-- Solutions > ClickHouse Managed Postgres > Features: 14 pages, authored order differs from alphabetical
-- Solutions > ClickHouse Managed Postgres > Migrations: 8 pages, authored order differs from alphabetical
-- Solutions > ClickHouse Managed Postgres > Monitoring: 6 pages, authored order differs from alphabetical
-- Solutions > ClickStack > Get started > Sample datasets: 10 pages, authored order differs from alphabetical
-- Solutions > ClickStack > Get started: 3 pages, authored order differs from alphabetical
-- Solutions > ClickStack > Features > Deployment > Open Source > Helm > v2.x: 6 pages, authored order differs from alphabetical
-- Solutions > ClickStack > Features > Deployment > Open Source > Helm > v1.x (deprecated): 4 pages, authored order differs from alphabetical
-- Solutions > ClickStack > Features > Deployment > Open Source: 6 pages, authored order differs from alphabetical
-- Solutions > ClickStack > Features > Deployment: 2 pages, authored order differs from alphabetical
-- Solutions > ClickStack > Features > Dashboards: 5 pages, authored order differs from alphabetical
-- Solutions > ClickStack > Features > Demo days > 2026 > August: 3 pages, authored order differs from alphabetical
-- Solutions > ClickStack > Features > Demo days > 2026 > July: 5 pages, authored order differs from alphabetical
-- Solutions > ClickStack > Features > Demo days > 2026 > June: 4 pages, authored order differs from alphabetical
-- Solutions > ClickStack > Features > Demo days > 2026 > May: 4 pages, authored order differs from alphabetical
-- Solutions > ClickStack > Features > Demo days > 2026 > April: 3 pages, authored order differs from alphabetical
-- Solutions > ClickStack > Features: 10 pages, authored order differs from alphabetical
-- Solutions > ClickStack > Managing ClickStack: 9 pages, authored order differs from alphabetical
-- Solutions > ClickStack > Guides > Ingesting data > Integrations: 19 pages, authored order differs from alphabetical
-- Solutions > ClickStack > Guides > Ingesting data > Language SDKs: 13 pages, authored order differs from alphabetical
-- Solutions > ClickStack > Guides > Ingesting data: 7 pages, authored order differs from alphabetical
-- Solutions > ClickStack > Guides > Migration guides > Migrating from Elastic: 8 pages, authored order differs from alphabetical
-- Solutions > ClickStack > Guides > Migration guides: 2 pages, authored order differs from alphabetical
-- Solutions > ClickStack > Integration partners: 4 pages, authored order differs from alphabetical
-- Solutions > Agentic Data Stack > Get started: 2 pages, authored order differs from alphabetical
-- Solutions > Agentic Data Stack > Components: 3 pages, authored order differs from alphabetical
-- Solutions > chDB > Get started: 2 pages, authored order differs from alphabetical
-- Solutions > chDB > Language integrations: 8 pages, authored order differs from alphabetical
-- Solutions > chDB > DataStore: 10 pages, authored order differs from alphabetical
-- Solutions > chDB > Configuration: 4 pages, authored order differs from alphabetical
-- Solutions > chDB > Debugging: 4 pages, authored order differs from alphabetical
-- Solutions > chDB > Developer guides: 14 pages, authored order differs from alphabetical
-- Solutions > chDB > Technical reference: 4 pages, authored order differs from alphabetical
+- Databases > Get started > Get started > Quickstarts > All use cases: 6 pages, authored order differs from alphabetical
+- Databases > Get started > Get started > Introduction: 3 pages, authored order differs from alphabetical
+- Databases > Get started > Get started > Use cases: 5 pages, authored order differs from alphabetical
+- Databases > Get started > Get started: 2 pages, authored order differs from alphabetical
+- Databases > Get started > Setup > Self-managed > Local development: 4 pages, authored order differs from alphabetical
+- Databases > Get started > Setup > Self-managed > Production server: 4 pages, authored order differs from alphabetical
+- Databases > Get started > Setup: 2 pages, authored order differs from alphabetical
+- Databases > Get started > Migrate > PostgreSQL: 2 pages, authored order differs from alphabetical
+- Databases > Get started > Migrate > BigQuery: 3 pages, authored order differs from alphabetical
+- Databases > Get started > Migrate > Snowflake: 3 pages, authored order differs from alphabetical
+- Databases > Get started > Migrate > Redshift: 3 pages, authored order differs from alphabetical
+- Databases > Guides > ClickHouse guides > Data formats > JSON: 7 pages, authored order differs from alphabetical
+- Databases > Guides > ClickHouse guides > Data formats: 7 pages, authored order differs from alphabetical
+- Databases > Guides > ClickHouse guides > Data modelling: 10 pages, authored order differs from alphabetical
+- Databases > Guides > ClickHouse guides > Performance & monitoring > Query optimization: 5 pages, authored order differs from alphabetical
+- Databases > Guides > ClickHouse guides > Performance & monitoring: 3 pages, authored order differs from alphabetical
+- Databases > Guides > ClickHouse guides > Deployment and scaling: 5 pages, authored order differs from alphabetical
+- Databases > Guides > Use case guides > Real-time analytics > Time series: 8 pages, authored order differs from alphabetical
+- Databases > Guides > Use case guides > Observability > Build your own: 7 pages, authored order differs from alphabetical
+- Databases > Guides > Use case guides > Observability: 3 pages, authored order differs from alphabetical
+- Databases > Guides > Use case guides > Data warehousing > Getting started: 6 pages, authored order differs from alphabetical
+- Databases > Guides > Use case guides > Data warehousing > Catalogs: 11 pages, authored order differs from alphabetical
+- Databases > Guides > Use case guides > AI/ML > MCP > AI agent libraries: 16 pages, authored order differs from alphabetical
+- Databases > Guides > Use case guides > AI/ML > MCP: 7 pages, authored order differs from alphabetical
+- Databases > Guides > Use case guides > AI/ML: 3 pages, authored order differs from alphabetical
+- Databases > Concepts > Fundamentals: 8 pages, authored order differs from alphabetical
+- Databases > Concepts > ClickHouse concepts > Materialized views: 4 pages, authored order differs from alphabetical
+- Databases > Concepts > ClickHouse concepts > Dictionaries: 2 pages, authored order differs from alphabetical
+- Databases > Concepts > ClickHouse concepts > Projections: 2 pages, authored order differs from alphabetical
+- Databases > Concepts > ClickHouse concepts > Performance: 5 pages, authored order differs from alphabetical
+- Databases > Concepts > ClickHouse concepts > Operations > Insert: 6 pages, authored order differs from alphabetical
+- Databases > Concepts > ClickHouse concepts > Operations > Delete: 6 pages, authored order differs from alphabetical
+- Databases > Concepts > ClickHouse concepts > Configuration > Settings: 11 pages, authored order differs from alphabetical
+- Databases > Concepts > ClickHouse concepts > Configuration > Server config: 8 pages, authored order differs from alphabetical
+- Databases > Concepts > ClickHouse concepts > Security and auth > TLS: 3 pages, authored order differs from alphabetical
+- Databases > Concepts > ClickHouse concepts > Security and auth > External authenticators > LDAP: 2 pages, authored order differs from alphabetical
+- Databases > Concepts > ClickHouse concepts > Security and auth > External authenticators: 4 pages, authored order differs from alphabetical
+- Databases > Concepts > ClickHouse concepts > Security and auth: 3 pages, authored order differs from alphabetical
+- Databases > Concepts > ClickHouse concepts > Backup and restore: 7 pages, authored order differs from alphabetical
+- Databases > Concepts > ClickHouse concepts > Interfaces > Drivers and interfaces: 12 pages, authored order differs from alphabetical
+- Databases > Concepts > ClickHouse concepts > Interfaces: 13 pages, authored order differs from alphabetical
+- Databases > Concepts > ClickHouse concepts > Tools and utilities: 12 pages, authored order differs from alphabetical
+- Databases > Concepts > Best practices: 12 pages, authored order differs from alphabetical
+- Databases > Reference > SQL Reference > Statements > ALTER: 25 pages, authored order differs from alphabetical
+- Databases > Reference > SQL Reference > Statements > CREATE > DICTIONARY > Layouts: 13 pages, authored order differs from alphabetical
+- Databases > Reference > SQL Reference > Statements > CREATE > DICTIONARY > Sources: 15 pages, authored order differs from alphabetical
+- Databases > Reference > SQL Reference > Statements > CREATE > TABLE: 4 pages, authored order differs from alphabetical
+- Databases > Reference > SQL Reference > Statements > CREATE: 12 pages, authored order differs from alphabetical
+- Databases > Reference > SQL Reference > Statements > SELECT: 26 pages, authored order differs from alphabetical
+- Databases > Reference > SQL Reference > Statements: 32 pages, authored order differs from alphabetical
+- Databases > Reference > SQL Reference > Operators: 3 pages, authored order differs from alphabetical
+- Databases > Reference > Data Types > Numeric types: 4 pages, authored order differs from alphabetical
+- Databases > Reference > Data Types > String types: 2 pages, authored order differs from alphabetical
+- Databases > Reference > Data Types > Composite types: 4 pages, authored order differs from alphabetical
+- Databases > Reference > Data Types > Semi-structured types: 3 pages, authored order differs from alphabetical
+- Databases > Reference > Data Types > Nullable and optional types: 2 pages, authored order differs from alphabetical
+- Databases > Reference > Data Types > Specialized types: 5 pages, authored order differs from alphabetical
+- Databases > Reference > Data Types > Special Data Types: 5 pages, authored order differs from alphabetical
+- Databases > Reference > Engines > Table Engines > Integrations: 28 pages, authored order differs from alphabetical
+- Databases > Reference > Engines > Table Engines > MergeTree Family: 13 pages, authored order differs from alphabetical
+- Databases > Reference > Engines > Table Engines > Special: 19 pages, authored order differs from alphabetical
+- Databases > Reference > Engines > Database Engines: 11 pages, authored order differs from alphabetical
+- Databases > Reference > Functions > Regular functions > Geo: 10 pages, authored order differs from alphabetical
+- Databases > Reference > Functions > Regular functions: 44 pages, authored order differs from alphabetical
+- Databases > Reference > Functions > Aggregate Functions > Reference: 160 pages, authored order differs from alphabetical
+- Databases > Reference > Functions > Aggregate Functions: 4 pages, authored order differs from alphabetical
+- Databases > Reference > Functions > Table functions: 61 pages, authored order differs from alphabetical
+- Databases > Reference > Functions > Window functions: 15 pages, authored order differs from alphabetical
+- Databases > Reference > Formats > JSON: 25 pages, authored order differs from alphabetical
+- Databases > Reference > Formats > TabSeparated: 7 pages, authored order differs from alphabetical
+- Databases > Reference > Formats: 28 pages, authored order differs from alphabetical
+- Databases > Reference > Interfaces: 2 pages, authored order differs from alphabetical
+- Databases > Reference > Settings > Server Settings: 131 pages, authored order differs from alphabetical
+- Databases > Reference > Settings > Session Settings: 257 pages, authored order differs from alphabetical
+- Databases > Reference > Settings > MergeTree tables settings: 82 pages, authored order differs from alphabetical
+- Databases > Reference > Settings > Format Settings: 17 pages, authored order differs from alphabetical
+- Databases > Reference > Settings: 2 pages, authored order differs from alphabetical
+- Databases > Reference > System Tables: 174 pages, authored order differs from alphabetical
+- Databases > ClickHouse Managed Postgres > Features: 14 pages, authored order differs from alphabetical
+- Databases > ClickHouse Managed Postgres > Migrations: 8 pages, authored order differs from alphabetical
+- Databases > ClickHouse Managed Postgres > Monitoring: 6 pages, authored order differs from alphabetical
+- Products > ClickHouse Cloud > Services and infrastructure > Plan and deploy: 6 pages, authored order differs from alphabetical
+- Products > ClickHouse Cloud > Services and infrastructure > Configure and scale: 9 pages, authored order differs from alphabetical
+- Products > ClickHouse Cloud > Services and infrastructure > Compute and storage: 6 pages, authored order differs from alphabetical
+- Products > ClickHouse Cloud > Services and infrastructure > Reliability and maintenance: 3 pages, authored order differs from alphabetical
+- Products > ClickHouse Cloud > Services and infrastructure > Production planning: 4 pages, authored order differs from alphabetical
+- Products > ClickHouse Cloud > Services and infrastructure: 2 pages, authored order differs from alphabetical
+- Products > ClickHouse Cloud > Bring Your Own Cloud > Overview: 2 pages, authored order differs from alphabetical
+- Products > ClickHouse Cloud > Bring Your Own Cloud > Onboarding > Network: 4 pages, authored order differs from alphabetical
+- Products > ClickHouse Cloud > Bring Your Own Cloud > Onboarding: 2 pages, authored order differs from alphabetical
+- Products > ClickHouse Cloud > Bring Your Own Cloud > Connector: 6 pages, authored order differs from alphabetical
+- Products > ClickHouse Cloud > Bring Your Own Cloud > Reference: 9 pages, authored order differs from alphabetical
+- Products > ClickHouse Cloud > Data and integrations > Data sources: 6 pages, authored order differs from alphabetical
+- Products > ClickHouse Cloud > Data and integrations: 3 pages, authored order differs from alphabetical
+- Products > ClickHouse Cloud > Connect and query: 6 pages, authored order differs from alphabetical
+- Products > ClickHouse Cloud > Access management > Cloud accounts and roles: 5 pages, authored order differs from alphabetical
+- Products > ClickHouse Cloud > Access management > Database users and permissions: 3 pages, authored order differs from alphabetical
+- Products > ClickHouse Cloud > Access management > Identity providers: 5 pages, authored order differs from alphabetical
+- Products > ClickHouse Cloud > Security and compliance > Network access > Private networking: 4 pages, authored order differs from alphabetical
+- Products > ClickHouse Cloud > Security and compliance > Audit logging: 5 pages, authored order differs from alphabetical
+- Products > ClickHouse Cloud > Security and compliance > Data security: 2 pages, authored order differs from alphabetical
+- Products > ClickHouse Cloud > Security and compliance > Compliance and privacy: 5 pages, authored order differs from alphabetical
+- Products > ClickHouse Cloud > Monitoring and backups > Monitoring: 7 pages, authored order differs from alphabetical
+- Products > ClickHouse Cloud > Monitoring and backups > Backups > Manage backups > Bring Your Own Backup: 3 pages, authored order differs from alphabetical
+- Products > ClickHouse Cloud > Monitoring and backups > Backups > Manage backups: 3 pages, authored order differs from alphabetical
+- Products > ClickHouse Cloud > AI tools and agents > Remote MCP: 2 pages, authored order differs from alphabetical
+- Products > ClickHouse Cloud > AI tools and agents > ClickHouse Agents > Agent Builder: 9 pages, authored order differs from alphabetical
+- Products > ClickHouse Cloud > AI tools and agents > ClickHouse Agents: 7 pages, authored order differs from alphabetical
+- Products > ClickHouse Cloud > AI tools and agents: 5 pages, authored order differs from alphabetical
+- Products > ClickHouse Cloud > Cloud API > API reference > Organization > Organization: 11 pages, authored order differs from alphabetical
+- Products > ClickHouse Cloud > Cloud API > API reference > Organization > User management: 8 pages, authored order differs from alphabetical
+- Products > ClickHouse Cloud > Cloud API > API reference > Organization > Role Management: 5 pages, authored order differs from alphabetical
+- Products > ClickHouse Cloud > Cloud API > API reference > Organization > UDF: 12 pages, authored order differs from alphabetical
+- Products > ClickHouse Cloud > Cloud API > API reference > Service > Service: 26 pages, authored order differs from alphabetical
+- Products > ClickHouse Cloud > Cloud API > API reference > Service > Backup: 8 pages, authored order differs from alphabetical
+- Products > ClickHouse Cloud > Cloud API > API reference > API keys: 5 pages, authored order differs from alphabetical
+- Products > ClickHouse Cloud > Cloud API > API reference > Prometheus: 5 pages, authored order differs from alphabetical
+- Products > ClickHouse Cloud > Cloud API > API reference > ClickPipes: 17 pages, authored order differs from alphabetical
+- Products > ClickHouse Cloud > Cloud API > API reference > ClickStack: 30 pages, authored order differs from alphabetical
+- Products > ClickHouse Cloud > Cloud API > API reference > Postgres: 17 pages, authored order differs from alphabetical
+- Products > ClickHouse Cloud > Billing > Marketplace: 8 pages, authored order differs from alphabetical
+- Products > ClickHouse Cloud > Billing > ClickPipes: 3 pages, authored order differs from alphabetical
+- Products > ClickHouse Cloud > Billing: 6 pages, authored order differs from alphabetical
+- Products > ClickHouse Cloud > ClickHouse Private > Tutorials: 6 pages, authored order differs from alphabetical
+- Products > ClickHouse Cloud > ClickHouse Private > How-To Guides: 22 pages, authored order differs from alphabetical
+- Products > ClickHouse Cloud > ClickHouse Private > Reference: 10 pages, authored order differs from alphabetical
+- Products > ClickHouse Cloud > ClickHouse Private > Explanation: 7 pages, authored order differs from alphabetical
+- Products > ClickHouse Cloud > ClickHouse Private: 3 pages, authored order differs from alphabetical
+- Products > ClickHouse Observability > ClickHouse Observability > Introduction > Sample datasets: 8 pages, authored order differs from alphabetical
+- Products > ClickHouse Observability > ClickHouse Observability > Introduction: 4 pages, authored order differs from alphabetical
+- Products > ClickHouse Observability > ClickHouse Observability > Features > Dashboards: 5 pages, authored order differs from alphabetical
+- Products > ClickHouse Observability > ClickHouse Observability > Features > Demo days > 2026 > November: 2 pages, authored order differs from alphabetical
+- Products > ClickHouse Observability > ClickHouse Observability > Features > Demo days > 2026 > October: 4 pages, authored order differs from alphabetical
+- Products > ClickHouse Observability > ClickHouse Observability > Features > Demo days > 2026 > September: 4 pages, authored order differs from alphabetical
+- Products > ClickHouse Observability > ClickHouse Observability > Features > Demo days > 2026 > August: 4 pages, authored order differs from alphabetical
+- Products > ClickHouse Observability > ClickHouse Observability > Features > Demo days > 2026 > July: 5 pages, authored order differs from alphabetical
+- Products > ClickHouse Observability > ClickHouse Observability > Features > Demo days > 2026 > June: 4 pages, authored order differs from alphabetical
+- Products > ClickHouse Observability > ClickHouse Observability > Features > Demo days > 2026 > May: 4 pages, authored order differs from alphabetical
+- Products > ClickHouse Observability > ClickHouse Observability > Features > Demo days > 2026 > April: 3 pages, authored order differs from alphabetical
+- Products > ClickHouse Observability > ClickHouse Observability > Features: 12 pages, authored order differs from alphabetical
+- Products > ClickHouse Observability > ClickHouse Observability > Administration: 3 pages, authored order differs from alphabetical
+- Products > ClickHouse Observability > ClickHouse Observability > Guides > Ingesting data > Integrations: 19 pages, authored order differs from alphabetical
+- Products > ClickHouse Observability > ClickHouse Observability > Guides > Ingesting data > Language SDKs: 14 pages, authored order differs from alphabetical
+- Products > ClickHouse Observability > ClickHouse Observability > Guides > Ingesting data: 3 pages, authored order differs from alphabetical
+- Products > ClickHouse Observability > ClickHouse Observability > Guides > Migration guides > Migrating from Elastic: 6 pages, authored order differs from alphabetical
+- Products > ClickHouse Observability > ClickHouse Observability > Guides > Migration guides: 2 pages, authored order differs from alphabetical
+- Products > ClickHouse Observability > ClickHouse Observability > Integration partners: 5 pages, authored order differs from alphabetical
+- Products > ClickHouse Observability > ClickHouse Observability > Self-managed > Configuration and schemas: 5 pages, authored order differs from alphabetical
+- Products > ClickHouse Observability > ClickHouse Observability > Self-managed > Administration: 7 pages, authored order differs from alphabetical
+- Products > ClickHouse Observability > ClickHouse Observability > Self-managed: 4 pages, authored order differs from alphabetical
+- Products > ClickHouse Observability > ClickHouse Observability > API reference > Dashboards: 6 pages, authored order differs from alphabetical
+- Products > ClickHouse Observability > ClickHouse Observability > API reference > Alerts: 5 pages, authored order differs from alphabetical
+- Products > ClickHouse Observability > ClickHouse Observability > API reference > Sources: 5 pages, authored order differs from alphabetical
+- Products > ClickHouse Observability > ClickHouse Observability > API reference > Webhooks: 5 pages, authored order differs from alphabetical
+- Products > ClickHouse Observability > ClickHouse Observability > API reference > Roles: 5 pages, authored order differs from alphabetical
+- Products > ClickHouse Observability > ClickHouse Observability > API reference > Saved searches: 5 pages, authored order differs from alphabetical
+- Products > ClickHouse Observability > ClickHouse Observability > Onboarding guides: 23 pages, authored order differs from alphabetical
+- Products > ClickHouse Observability > ClickStack (OSS) > Introduction > Sample datasets: 10 pages, authored order differs from alphabetical
+- Products > ClickHouse Observability > ClickStack (OSS) > Introduction: 4 pages, authored order differs from alphabetical
+- Products > ClickHouse Observability > ClickStack (OSS) > Features > Deployment > Helm > v2.x: 6 pages, authored order differs from alphabetical
+- Products > ClickHouse Observability > ClickStack (OSS) > Features > Deployment > Helm > v1.x (deprecated): 4 pages, authored order differs from alphabetical
+- Products > ClickHouse Observability > ClickStack (OSS) > Features > Deployment: 6 pages, authored order differs from alphabetical
+- Products > ClickHouse Observability > ClickStack (OSS) > Features > Dashboards: 5 pages, authored order differs from alphabetical
+- Products > ClickHouse Observability > ClickStack (OSS) > Features > Demo days > 2026 > November: 2 pages, authored order differs from alphabetical
+- Products > ClickHouse Observability > ClickStack (OSS) > Features > Demo days > 2026 > October: 4 pages, authored order differs from alphabetical
+- Products > ClickHouse Observability > ClickStack (OSS) > Features > Demo days > 2026 > September: 4 pages, authored order differs from alphabetical
+- Products > ClickHouse Observability > ClickStack (OSS) > Features > Demo days > 2026 > August: 4 pages, authored order differs from alphabetical
+- Products > ClickHouse Observability > ClickStack (OSS) > Features > Demo days > 2026 > July: 5 pages, authored order differs from alphabetical
+- Products > ClickHouse Observability > ClickStack (OSS) > Features > Demo days > 2026 > June: 4 pages, authored order differs from alphabetical
+- Products > ClickHouse Observability > ClickStack (OSS) > Features > Demo days > 2026 > May: 4 pages, authored order differs from alphabetical
+- Products > ClickHouse Observability > ClickStack (OSS) > Features > Demo days > 2026 > April: 3 pages, authored order differs from alphabetical
+- Products > ClickHouse Observability > ClickStack (OSS) > Features: 9 pages, authored order differs from alphabetical
+- Products > ClickHouse Observability > ClickStack (OSS) > Administration: 7 pages, authored order differs from alphabetical
+- Products > ClickHouse Observability > ClickStack (OSS) > Guides > Ingesting data > Integrations: 20 pages, authored order differs from alphabetical
+- Products > ClickHouse Observability > ClickStack (OSS) > Guides > Ingesting data > Language SDKs: 13 pages, authored order differs from alphabetical
+- Products > ClickHouse Observability > ClickStack (OSS) > Guides > Ingesting data: 7 pages, authored order differs from alphabetical
+- Products > ClickHouse Observability > ClickStack (OSS) > Guides > Migration guides > Migrating from Elastic: 8 pages, authored order differs from alphabetical
+- Products > ClickHouse Observability > ClickStack (OSS) > Guides > Migration guides: 2 pages, authored order differs from alphabetical
+- Products > ClickHouse Observability > ClickStack (OSS) > Integration partners: 5 pages, authored order differs from alphabetical
+- Products > Agents > Get started: 3 pages, authored order differs from alphabetical
+- Products > Agents > Agent Builder: 9 pages, authored order differs from alphabetical
+- Products > Agents > Manage agents: 4 pages, authored order differs from alphabetical
+- Products > Agents > Assistant: 2 pages, authored order differs from alphabetical
+- Products > chDB > Get started: 2 pages, authored order differs from alphabetical
+- Products > chDB > Language integrations: 8 pages, authored order differs from alphabetical
+- Products > chDB > DataStore: 10 pages, authored order differs from alphabetical
+- Products > chDB > Configuration: 4 pages, authored order differs from alphabetical
+- Products > chDB > Debugging: 4 pages, authored order differs from alphabetical
+- Products > chDB > Developer guides: 14 pages, authored order differs from alphabetical
+- Products > chDB > Technical reference: 4 pages, authored order differs from alphabetical
+- Products > Kubernetes Operator > Install: 3 pages, authored order differs from alphabetical
+- Products > Kubernetes Operator > Guides: 8 pages, authored order differs from alphabetical
 - Integrations > Ecosystem: 2 pages, authored order differs from alphabetical
 - Integrations > ClickPipes > ClickPipes for Streaming > Kafka: 6 pages, authored order differs from alphabetical
 - Integrations > ClickPipes > ClickPipes for Streaming > Amazon Kinesis: 2 pages, authored order differs from alphabetical
@@ -236,6 +240,9 @@
 - Integrations > ClickPipes > ClickPipes for CDC > BigQuery: 2 pages, authored order differs from alphabetical
 - Integrations > ClickPipes > Networking: 5 pages, authored order differs from alphabetical
 - Integrations > ClickPipes: 3 pages, authored order differs from alphabetical
+- Integrations > Language clients > Python: 8 pages, authored order differs from alphabetical
+- Integrations > Language clients > Go: 6 pages, authored order differs from alphabetical
+- Integrations > Language clients > Java: 5 pages, authored order differs from alphabetical
 - Integrations > Connectors > Data sources > AWS S3: 3 pages, authored order differs from alphabetical
 - Integrations > Connectors > Data sources > Kafka: 11 pages, authored order differs from alphabetical
 - Integrations > Connectors > Data sources: 11 pages, authored order differs from alphabetical
@@ -244,21 +251,22 @@
 - Integrations > Connectors > Data visualization > Community integrations: 15 pages, authored order differs from alphabetical
 - Integrations > Connectors > Data visualization: 10 pages, authored order differs from alphabetical
 - Integrations > Connectors > Data ingestion > Apache Spark: 4 pages, authored order differs from alphabetical
+- Integrations > Connectors > Data ingestion > dbt: 5 pages, authored order differs from alphabetical
 - Integrations > Connectors > Data ingestion > Streamkap: 2 pages, authored order differs from alphabetical
 - Integrations > Connectors > Data ingestion > Community integrations > Estuary: 3 pages, authored order differs from alphabetical
 - Integrations > Connectors > Data ingestion: 11 pages, authored order differs from alphabetical
 - Integrations > Connectors > Data integrations: 7 pages, authored order differs from alphabetical
 - Integrations > Connectors > SQL-clients: 10 pages, authored order differs from alphabetical
 - Integrations > Connectors > Tools: 5 pages, authored order differs from alphabetical
-- Resources > Support center > Knowledgebase > Performance & optimization: 11 pages, authored order differs from alphabetical
-- Resources > Support center > Knowledgebase > Data import & export: 15 pages, authored order differs from alphabetical
-- Resources > Support center > Knowledgebase > Integrations & client libraries: 7 pages, authored order differs from alphabetical
-- Resources > Support center > Knowledgebase > Troubleshooting & errors: 11 pages, authored order differs from alphabetical
-- Resources > Support center > Knowledgebase > Monitoring & debugging: 10 pages, authored order differs from alphabetical
-- Resources > Support center > Knowledgebase > General & FAQs > General: 17 pages, authored order differs from alphabetical
-- Resources > Support center > Knowledgebase > General & FAQs > Use cases: 5 pages, authored order differs from alphabetical
-- Resources > Support center > Knowledgebase > General & FAQs > Integration: 3 pages, authored order differs from alphabetical
-- Resources > Support center > Knowledgebase > General & FAQs > Operations: 5 pages, authored order differs from alphabetical
+- Resources > Knowledge base & FAQ > Knowledgebase > Performance & optimization: 11 pages, authored order differs from alphabetical
+- Resources > Knowledge base & FAQ > Knowledgebase > Data import & export: 15 pages, authored order differs from alphabetical
+- Resources > Knowledge base & FAQ > Knowledgebase > Integrations & client libraries: 7 pages, authored order differs from alphabetical
+- Resources > Knowledge base & FAQ > Knowledgebase > Troubleshooting & errors: 11 pages, authored order differs from alphabetical
+- Resources > Knowledge base & FAQ > Knowledgebase > Monitoring & debugging: 10 pages, authored order differs from alphabetical
+- Resources > Knowledge base & FAQ > Knowledgebase > General & FAQs > General: 17 pages, authored order differs from alphabetical
+- Resources > Knowledge base & FAQ > Knowledgebase > General & FAQs > Use cases: 5 pages, authored order differs from alphabetical
+- Resources > Knowledge base & FAQ > Knowledgebase > General & FAQs > Integration: 3 pages, authored order differs from alphabetical
+- Resources > Knowledge base & FAQ > Knowledgebase > General & FAQs > Operations: 5 pages, authored order differs from alphabetical
 - Resources > Development & contributing > Introduction: 2 pages, authored order differs from alphabetical
 - Resources > Development & contributing > Building: 8 pages, authored order differs from alphabetical
 - Resources > Development & contributing > Native protocol: 5 pages, authored order differs from alphabetical
@@ -273,14 +281,3 @@
 - Resources > About > About ClickHouse: 3 pages, authored order differs from alphabetical
 
 ## Skipped constructs
-- Database > Concepts > ClickHouse concepts > Interfaces > Drivers and interfaces: sourceRef ClickHouse/clickhouse-odbc omitted by build scope; linked to production
-- Solutions > ClickHouse Cloud: sourceRef ClickHouse/airgap-docs omitted by build scope; linked to production
-- Solutions: sourceRef ClickHouse/clickhouse-operator omitted by build scope; linked to production
-- Integrations > Language clients: sourceRef ClickHouse/clickhouse-js omitted by build scope; linked to production
-- Integrations > Language clients: sourceRef ClickHouse/clickhouse-connect omitted by build scope; linked to production
-- Integrations > Language clients: sourceRef ClickHouse/clickhouse-go omitted by build scope; linked to production
-- Integrations > Language clients: sourceRef ClickHouse/clickhouse-java omitted by build scope; linked to production
-- Integrations > Language clients: sourceRef ClickHouse/clickhouse-cs omitted by build scope; linked to production
-- Integrations > Language clients: sourceRef ClickHouse/clickhouse-rs omitted by build scope; linked to production
-- Integrations > Language clients: sourceRef ClickHouse/clickhouse-cpp omitted by build scope; linked to production
-- Integrations > Connectors > Data ingestion: sourceRef ClickHouse/dbt-clickhouse omitted by build scope; linked to production

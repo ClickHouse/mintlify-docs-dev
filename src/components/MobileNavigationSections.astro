@@ -2,13 +2,88 @@
 import Icon from "@cloudflare/nimbus-docs/components/Icon.astro";
 import { loadGeneratedNavigation } from "@/lib/sidebar-navigation.server";
 import { sectionsFromConfig, mobileSectionsFromConfig } from "@/lib/sidebar-lazy";
+import type { ConfigItem } from "@/lib/sidebar-lazy";
+import { withBase } from "@/lib/base";
 import { localeRouteName } from "@/util/locales";
 interface Props { currentLocale?: string; }
 const locale = localeRouteName(Astro.props.currentLocale ?? "en");
 const items = loadGeneratedNavigation(locale).items;
 const path = Astro.url.pathname;
 const menus = [sectionsFromConfig(items, path), mobileSectionsFromConfig(items, path)];
+const globalTabs = items
+  .slice(1)
+  .filter((item): item is Extract<ConfigItem, { items: ConfigItem[] }> => "items" in item);
+
+function destination(item: ConfigItem): string | undefined {
+  if ("link" in item) return item.link;
+  if (item.landing) return item.landing;
+  return item.items.map(destination).find(Boolean);
+}
+
+function href(item: ConfigItem): string {
+  const value = destination(item) ?? "/";
+  return /^(https?:)?\/\//.test(value) ? value : withBase(value);
+}
+
+function external(item: ConfigItem): boolean {
+  return /^(https?:)?\/\//.test(destination(item) ?? "");
+}
+
+function productLabel(label: string): string {
+  if (label === "ClickHouse Cloud") return "Cloud";
+  if (label === "ClickHouse Observability") return "Observability";
+  return label;
+}
+
+function partner(item: ConfigItem): "langfuse" | "runreveal" | undefined {
+  if (!("icon" in item)) return undefined;
+  if (item.icon?.includes("logo-langfuse")) return "langfuse";
+  if (item.icon?.includes("runreveal")) return "runreveal";
+  return undefined;
+}
 ---
+<div class="mb-4 flex flex-col gap-2" data-mobile-global-navigation>
+  {globalTabs.map((tab) => (
+    <details class="relative" name="mobile-global-navigation">
+      <summary class="flex cursor-pointer list-none items-center justify-between rounded-md border border-border px-3 py-2 text-sm font-medium text-foreground hover:bg-accent [&::-webkit-details-marker]:hidden">
+        <span>{tab.label}</span>
+        <Icon name="ph:caret-down" class="size-4" />
+      </summary>
+      <div class="mt-1 rounded-md border border-border bg-popover p-2">
+        {tab.items.map((item) => "items" in item && item.section ? (
+          <div class="py-1.5">
+            <div class="px-2 pb-1 text-xs font-semibold text-foreground">{item.label}</div>
+            {item.items.map((child) => (
+              <a href={href(child)} class="flex items-center gap-2 rounded-sm px-2 py-1.5 text-sm text-muted-foreground no-underline hover:bg-accent hover:text-foreground">
+                {child.icon && !partner(child) && <img src={withBase(child.icon)} alt="" class="size-4 object-contain" />}
+                <span>{productLabel(child.label)}</span>
+                {partner(child) && (
+                  <span class="inline-flex items-center gap-1 text-xs font-semibold text-current">
+                    <img src={withBase(child.icon ?? "")} alt="" class="h-3 w-auto object-contain" />
+                    <span>{partner(child)}</span>
+                  </span>
+                )}
+                {external(child) && <Icon name="ph:arrow-up-right" class="ml-auto size-3.5" />}
+              </a>
+            ))}
+          </div>
+        ) : (
+          <a href={href(item)} class="flex items-center gap-2 rounded-sm px-2 py-1.5 text-sm text-muted-foreground no-underline hover:bg-accent hover:text-foreground">
+            {item.icon && !partner(item) && <img src={withBase(item.icon)} alt="" class="size-4 object-contain" />}
+            <span>{productLabel(item.label)}</span>
+            {partner(item) && (
+              <span class="inline-flex items-center gap-1 text-xs font-semibold text-current">
+                <img src={withBase(item.icon ?? "")} alt="" class="h-3 w-auto object-contain" />
+                <span>{partner(item)}</span>
+              </span>
+            )}
+            {external(item) && <Icon name="ph:arrow-up-right" class="ml-auto size-3.5" />}
+          </a>
+        ))}
+      </div>
+    </details>
+  ))}
+</div>
 <div class="mb-4 flex flex-col gap-2" data-mobile-section-selectors>
   {menus.filter((options) => options.length).map((options) => (
     <details class="relative" name="mobile-navigation-section">

@@ -20,15 +20,33 @@ export interface ApiSidebarMetadata {
 }
 
 export type ConfigItem =
-  | ApiSidebarMetadata & { label: string; link: string; badge?: import("@cloudflare/nimbus-docs/types").SidebarBadge; icon?: string; hidden?: boolean }
-  | { label: string; items: ConfigItem[]; collapsed?: boolean; segment?: string; landing?: string; icon?: string };
+  | (ApiSidebarMetadata & {
+      label: string;
+      link: string;
+      badge?: import("@cloudflare/nimbus-docs/types").SidebarBadge;
+      icon?: string;
+      hidden?: boolean;
+    })
+  | {
+      label: string;
+      items: ConfigItem[];
+      collapsed?: boolean;
+      segment?: string;
+      landing?: string;
+      icon?: string;
+      section?: boolean;
+      /** A Mintlify dropdown owns a separate sidebar tree. */
+      railRoot?: boolean;
+    };
 
 export function slugifyLabel(label: string): string {
-  return label
-    .normalize("NFKD")
-    .toLowerCase()
-    .replace(/[^a-z0-9]+/g, "-")
-    .replace(/(^-|-$)/g, "") || "group";
+  return (
+    label
+      .normalize("NFKD")
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, "-")
+      .replace(/(^-|-$)/g, "") || "group"
+  );
 }
 
 /** Deduplicate sibling keys deterministically (same order on both sides). */
@@ -42,13 +60,19 @@ function siblingKeys(labels: string[]): string[] {
   });
 }
 
-export type LazyGroup = { key: string; label: string; items: ConfigItem[]; path: string[] };
+export type LazyGroup = {
+  key: string;
+  label: string;
+  items: ConfigItem[];
+  path: string[];
+};
 
 type ConfigGroup = Extract<ConfigItem, { items: ConfigItem[] }>;
 type NavigationLocation = {
   tabIndex: number;
   railItems: ConfigItem[];
   railPath: string[];
+  railDepth: number;
 };
 type NavigationIndex = {
   locations: Map<string, NavigationLocation>;
@@ -80,34 +104,81 @@ function navigationIndex(items: ConfigItem[]): NavigationIndex {
 
   const tabs = items.filter((item): item is ConfigGroup => "items" in item);
   const locations = new Map<string, NavigationLocation>();
+  const setLocation = (link: string, next: NavigationLocation) => {
+    const current = locations.get(link);
+    const shouldReplace =
+      !current ||
+      next.railDepth > current.railDepth ||
+      (next.railDepth === current.railDepth &&
+        next.railItems.length > current.railItems.length);
+    if (shouldReplace) locations.set(link, next);
+  };
   tabs.forEach((tab, tabIndex) => {
-    const tabLocation = { tabIndex, railItems: tab.items, railPath: [] };
-    for (const link of internalLinks(tab.items)) locations.set(link, tabLocation);
+    const tabLocation = {
+      tabIndex,
+      railItems: tab.items,
+      railPath: [],
+      railDepth: 0,
+    };
+    for (const link of internalLinks(tab.items)) setLocation(link, tabLocation);
 
-    const topGroups = tab.items.filter((item): item is ConfigGroup => "items" in item);
+    const topGroups = tab.items.filter(
+      (item): item is ConfigGroup => "items" in item,
+    );
     const topKeys = siblingKeys(topGroups.map((group) => group.label));
     topGroups.forEach((topGroup, topIndex) => {
       const topLocation = {
         tabIndex,
         railItems: topGroup.items,
         railPath: [topKeys[topIndex]],
+        railDepth: 1,
       };
-      for (const link of internalLinks([topGroup])) locations.set(link, topLocation);
+      for (const link of internalLinks([topGroup]))
+        setLocation(link, topLocation);
 
-      // Solutions is the third authored tab. Use its stable position because
+      // Products is the third authored tab. Use its stable position because
       // GT translates the visible tab label in locale navigation trees.
       if (tabIndex !== 2) return;
-      const productGroups = topGroup.items.filter((item): item is ConfigGroup => "items" in item);
-      const productKeys = siblingKeys(productGroups.map((group) => group.label));
+      const productGroups = topGroup.items.filter(
+        (item): item is ConfigGroup => "items" in item,
+      );
+      const productKeys = siblingKeys(
+        productGroups.map((group) => group.label),
+      );
       productGroups.forEach((productGroup, productIndex) => {
         const productLocation = {
           tabIndex,
           railItems: productGroup.items,
           railPath: [topKeys[topIndex], productKeys[productIndex]],
+          railDepth: 2,
         };
-        for (const link of internalLinks([productGroup])) locations.set(link, productLocation);
+        for (const link of internalLinks([productGroup]))
+          setLocation(link, productLocation);
       });
     });
+  });
+
+  // Preserve authored dropdown boundaries, including their full lazy-fragment
+  // paths. Labels may be translated; the generator supplies the boundary flag.
+  tabs.forEach((tab, tabIndex) => {
+    const visit = (nodes: ConfigItem[], path: string[]) => {
+      const groups = nodes.filter((item): item is ConfigGroup => "items" in item);
+      const keys = siblingKeys(groups.map((group) => group.label));
+      groups.forEach((group, index) => {
+        const railPath = [...path, keys[index]];
+        if (group.railRoot) {
+          for (const link of internalLinks([group]))
+            setLocation(link, {
+              tabIndex,
+              railItems: group.items,
+              railPath,
+              railDepth: railPath.length,
+            });
+        }
+        visit(group.items, railPath);
+      });
+    };
+    visit(tab.items, []);
   });
 
   const index = {
@@ -120,15 +191,28 @@ function navigationIndex(items: ConfigItem[]): NavigationIndex {
 }
 
 /** Every group in the config tree with its fragment key. Tabs are skipped. */
-export function collectGroups(items: ConfigItem[], path: string[] = [], out: LazyGroup[] = [], depth = 0): LazyGroup[] {
-  const groups = items.filter((i): i is Extract<ConfigItem, { items: ConfigItem[] }> => "items" in i);
+export function collectGroups(
+  items: ConfigItem[],
+  path: string[] = [],
+  out: LazyGroup[] = [],
+  depth = 0,
+): LazyGroup[] {
+  const groups = items.filter(
+    (i): i is Extract<ConfigItem, { items: ConfigItem[] }> => "items" in i,
+  );
   const keys = siblingKeys(groups.map((g) => g.label));
   groups.forEach((g, idx) => {
     // The generator always emits the tabs at the top level (labels are
     // translated in locale trees, so detection is structural, not by label).
     const isTab = depth === 0;
     const nextPath = isTab ? path : [...path, keys[idx]];
-    if (!isTab) out.push({ key: nextPath.join("/"), label: g.label, items: g.items, path: nextPath });
+    if (!isTab)
+      out.push({
+        key: nextPath.join("/"),
+        label: g.label,
+        items: g.items,
+        path: nextPath,
+      });
     collectGroups(g.items, nextPath, out, depth + 1);
   });
   return out;
@@ -136,7 +220,9 @@ export function collectGroups(items: ConfigItem[], path: string[] = [], out: Laz
 
 /** Config items -> the rendered SidebarItem shape the UI components take. */
 export function toRendered(items: ConfigItem[], path: string[]): SidebarItem[] {
-  const groups = items.filter((i): i is Extract<ConfigItem, { items: ConfigItem[] }> => "items" in i);
+  const groups = items.filter(
+    (i): i is Extract<ConfigItem, { items: ConfigItem[] }> => "items" in i,
+  );
   const keys = siblingKeys(groups.map((g) => g.label));
   let gi = 0;
   return items.flatMap((item, order) => {
@@ -156,18 +242,44 @@ export function toRendered(items: ConfigItem[], path: string[]): SidebarItem[] {
       return [group];
     }
     if (item.hidden) return [];
-    const href = /^(https?:)?\/\//.test(item.link) ? item.link : withBase(item.link);
+    const href = /^(https?:)?\/\//.test(item.link)
+      ? item.link
+      : withBase(item.link);
     return [
       /^(https?:)?\/\//.test(item.link)
-        ? ({ type: "external", label: item.label, href, order, badge: item.badge, statusBadge: item.statusBadge, deprecated: item.deprecated, icon: item.icon } as SidebarItem)
-        : ({ type: "link", label: item.label, href, order, badge: item.badge, statusBadge: item.statusBadge, deprecated: item.deprecated, icon: item.icon } as SidebarItem),
+        ? ({
+            type: "external",
+            label: item.label,
+            href,
+            order,
+            badge: item.badge,
+            statusBadge: item.statusBadge,
+            deprecated: item.deprecated,
+            icon: item.icon,
+          } as SidebarItem)
+        : ({
+            type: "link",
+            label: item.label,
+            href,
+            order,
+            badge: item.badge,
+            statusBadge: item.statusBadge,
+            deprecated: item.deprecated,
+            icon: item.icon,
+          } as SidebarItem),
     ];
   });
 }
 
 /** Annotate Nimbus's rendered tree with the same keys (rail side). */
-export function assignLazyKeys<T extends SidebarItem>(items: T[], path: string[] = [], depth = 0): T[] {
-  const groups = items.filter((i) => i.type === "group") as Array<Extract<SidebarItem, { type: "group" }>>;
+export function assignLazyKeys<T extends SidebarItem>(
+  items: T[],
+  path: string[] = [],
+  depth = 0,
+): T[] {
+  const groups = items.filter((i) => i.type === "group") as Array<
+    Extract<SidebarItem, { type: "group" }>
+  >;
   const keys = siblingKeys(groups.map((g) => g.label));
   let gi = 0;
   return items.map((item) => {
@@ -175,7 +287,10 @@ export function assignLazyKeys<T extends SidebarItem>(items: T[], path: string[]
     const isTab = depth === 0;
     const key = isTab ? [] : [...path, keys[gi]];
     gi++;
-    const next = { ...item, children: assignLazyKeys(item.children, key, depth + 1) } as T & { _lazyKey?: string };
+    const next = {
+      ...item,
+      children: assignLazyKeys(item.children, key, depth + 1),
+    } as T & { _lazyKey?: string };
     if (!isTab) next._lazyKey = key.join("/");
     return next;
   });
@@ -184,11 +299,15 @@ export function assignLazyKeys<T extends SidebarItem>(items: T[], path: string[]
 /**
  * Rail built directly from the generated config tree, scoped to the active
  * top-navigation menu entry rather than the whole tab. For example, pages in
- * `Solutions > ClickHouse Cloud` receive the Cloud rail, never the Managed
+ * `Products > Deployments` receive the Cloud rail, never the Managed
  * Postgres, ClickStack, or other Solutions trees. `keyPrefix` namespaces the
  * lazy fragments (`/nav/<locale>/...`).
  */
-export function buildRailFromConfig(items: ConfigItem[], currentPath: string, keyPrefix: string[] = []): SidebarItem[] {
+export function buildRailFromConfig(
+  items: ConfigItem[],
+  currentPath: string,
+  keyPrefix: string[] = [],
+): SidebarItem[] {
   // Astro can expose a pathname either with or without the configured base,
   // depending on whether this runs during a static build or at the deployed
   // URL. Index routes in their base-less form so both `/concepts` and
@@ -206,9 +325,14 @@ export function buildRailFromConfig(items: ConfigItem[], currentPath: string, ke
     let any = false;
     for (const n of nodes) {
       if (n.type === "link") {
-        if (routePath(n.href) === target) { (n as { isCurrent?: boolean }).isCurrent = true; any = true; }
+        if (routePath(n.href) === target) {
+          (n as { isCurrent?: boolean }).isCurrent = true;
+          any = true;
+        }
       } else if (n.type === "group") {
-        const indexHit = Boolean(n.indexHref && routePath(n.indexHref) === target);
+        const indexHit = Boolean(
+          n.indexHref && routePath(n.indexHref) === target,
+        );
         if (indexHit) n.indexIsCurrent = true;
         const hit = mark(n.children);
         // SidebarGroup uses the active path for the initial server-rendered
@@ -223,7 +347,10 @@ export function buildRailFromConfig(items: ConfigItem[], currentPath: string, ke
 }
 
 /** Top-level sections (tabs) for the header, from the generated config tree. */
-export function sectionsFromConfig(items: ConfigItem[], currentPath: string): Array<{ label: string; href: string; isActive: boolean }> {
+export function sectionsFromConfig(
+  items: ConfigItem[],
+  currentPath: string,
+): Array<{ label: string; href: string; isActive: boolean }> {
   const target = routePath(currentPath);
   const index = navigationIndex(items);
   const activeTab = index.locations.get(target)?.tabIndex ?? -1;
@@ -235,23 +362,33 @@ export function sectionsFromConfig(items: ConfigItem[], currentPath: string): Ar
 }
 
 /** Mobile selectors share the desktop rail's page-to-tab index. */
-export function mobileSectionsFromConfig(items: ConfigItem[], currentPath: string) {
+export function mobileSectionsFromConfig(
+  items: ConfigItem[],
+  currentPath: string,
+) {
   const target = routePath(currentPath);
   const index = navigationIndex(items);
   const location = index.locations.get(target);
   if (!location || location.tabIndex === 0) return [];
   const tab = index.tabs[location.tabIndex];
-  const groups = location.tabIndex === 2
-    ? tab.items.flatMap((item) => "items" in item ? item.items : [item])
-    : tab.items;
+  const databaseHasSingleWrapper =
+    location.tabIndex === 1 && tab.items.length === 1 && "items" in tab.items[0];
+  const groups =
+    databaseHasSingleWrapper || location.tabIndex === 2
+      ? tab.items.flatMap((item) => ("items" in item ? item.items : [item]))
+      : tab.items;
   const destination = (item: ConfigItem): string | undefined => {
     const href = "link" in item ? item.link : item.landing;
     if (href) return /^(https?:)?\/\//.test(href) ? href : withBase(href);
-    return "items" in item ? item.items.map(destination).find(Boolean) : undefined;
+    return "items" in item
+      ? item.items.map(destination).find(Boolean)
+      : undefined;
   };
-  return groups.map((item) => ({
-    label: item.label,
-    href: destination(item),
-    isActive: internalLinks([item]).includes(target),
-  })).filter((item) => item.href);
+  return groups
+    .map((item) => ({
+      label: item.label,
+      href: destination(item),
+      isActive: internalLinks([item]).includes(target),
+    }))
+    .filter((item) => item.href);
 }

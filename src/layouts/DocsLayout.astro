@@ -9,9 +9,10 @@ import MobileNavigation from "@/components/MobileNavigation.astro";
 import BaseLayout from "./BaseLayout.astro";
 import Header from "@/components/Header.astro";
 import AskAiButton from "@/components/AskAiButton.astro";
+import ClickStackProductSwitcher from "@/components/ClickStackProductSwitcher.astro";
 import LocaleSwitcher from "@/components/LocaleSwitcher.astro";
 import { Banner } from "@/components/ui/banner";
-import { Sidebar, SidebarFilter } from "@/components/ui/sidebar";
+import { Sidebar } from "@/components/ui/sidebar";
 import { SearchTrigger } from "@/components/ui/search";
 import { TOC, MobileTOC } from "@/components/ui/toc";
 import { Pagination } from "@/components/ui/pagination";
@@ -23,6 +24,7 @@ import ImageZoom from "@/components/ImageZoom.astro";
 import type { DocsPageProps } from "@cloudflare/nimbus-docs/types";
 import { getVersionStatus, getVersionAlternates } from "@cloudflare/nimbus-docs";
 import { withBase } from "@/lib/base";
+import { parseInlineCode } from "@/lib/inline-code";
 import { config } from "virtual:nimbus/config";
 import { uiStrings } from "@/lib/ui-strings.server";
 
@@ -96,6 +98,7 @@ const hasContentFooter = Astro.slots.has("content-footer");
 const hasPagination = Astro.slots.has("pagination");
 const pageBreadcrumb = breadcrumbs.length > 1 ? breadcrumbs.at(-2) : breadcrumbs.at(0);
 const messages = uiStrings(currentLocale);
+const titleParts = parseInlineCode(title);
 ---
 
 <BaseLayout title={title} description={description} noindex={noindex || draft} markdownUrl={markdownUrl} socialImage={socialImage} lastUpdated={lastUpdated} head={head} collection={collection} entryId={entryId} lang={lang} alternates={alternates} canonicalUrl={canonicalUrl}>
@@ -114,7 +117,7 @@ const messages = uiStrings(currentLocale);
                     {config.search !== false && <SearchTrigger sidebar currentLocale={currentLocale} />}
                     <AskAiButton sidebar currentLocale={currentLocale} />
                   </div>
-                  <div class="ch-sidebar-filter"><SidebarFilter currentLocale={currentLocale} /></div>
+                  <ClickStackProductSwitcher currentPath={Astro.url.pathname} />
                   <div class="ch-sidebar-scroll"><Sidebar items={sidebar} persist currentLocale={currentLocale} /></div>
                 </nav>
               )}
@@ -122,8 +125,8 @@ const messages = uiStrings(currentLocale);
             </aside>
           )}
 
-          {/* Sidebar state restore — pre-sets data attributes before the
-              disclosure module loads so collapsed/scrolled state survives nav.
+          {/* Sidebar disclosure restore — pre-sets data attributes before the
+              disclosure module loads so open state survives navigation.
               The `aria-hidden` attribute keeps Astro from bundling this as a
               deferred module: it MUST stay inline to run before the disclosure
               mounts, else the first click sees stale state.
@@ -132,12 +135,6 @@ const messages = uiStrings(currentLocale);
           {showSidebar && (
           <script aria-hidden="true">
           (function () {
-            function centerActive(sidebar, active) {
-              const sr = sidebar.getBoundingClientRect();
-              const ar = active.getBoundingClientRect();
-              sidebar.scrollTop += ar.top - sr.top - sr.height / 2 + ar.height / 2;
-            }
-
             function setGroupOpen(group, open) {
               const trigger = Array.from(group.querySelectorAll("[data-nb-collapsible-trigger]"))
                 .find((candidate) => candidate.closest("[data-nb-sidebar-group]") === group);
@@ -199,28 +196,11 @@ const messages = uiStrings(currentLocale);
                       for (const group of groups) {
                         const value = open[groupKey(group)];
                         if (typeof value === "boolean") {
-                          setGroupOpen(group, value);
+                          setGroupOpen(group, value || Boolean(group.querySelector("[aria-current='page']")));
                         }
                       }
                     }
                   }
-                }
-
-                const active = scrollHost.querySelector("[aria-current='page']");
-
-                const storedScroll = raw && state && typeof state.scroll === "number"
-                  ? state.scroll
-                  : undefined;
-                if (typeof storedScroll === "number") {
-                  scrollHost.scrollTop = storedScroll;
-                  // Sidebar disclosures are mounted after `astro:after-swap`.
-                  // Reapply on the next frame so their layout cannot displace
-                  // the exact position captured from the previous route.
-                  requestAnimationFrame(() => {
-                    scrollHost.scrollTop = storedScroll;
-                  });
-                } else if (active) {
-                  centerActive(scrollHost, active);
                 }
               } catch (_) {}
             }
@@ -262,9 +242,12 @@ const messages = uiStrings(currentLocale);
                   <slot name="page-title" />
                 ) : (
                   <Fragment>
-                    <div class="ch-document-title">
-                      <h1 class="text-foreground mb-0 leading-tight [text-wrap:balance]" style={`font-size:var(--nb-h1-size);font-weight:var(--nb-h1-weight);letter-spacing:var(--nb-h1-tracking)`}>{title}</h1>
+                    <div id="ch-page-ask-row" class="ch-document-title">
+                      <h1 id="page-title" class="text-foreground mb-0 leading-tight [text-wrap:balance]" style={`font-size:var(--nb-h1-size);font-weight:var(--nb-h1-weight);letter-spacing:var(--nb-h1-tracking)`}>
+                        {titleParts.map((part) => part.kind === "code" ? <code>{part.value}</code> : part.value)}
+                      </h1>
                       {draft && <Badge text={messages.status.draft} variant="warning" size="medium" />}
+                      <AskAiButton page pageTitle={title} currentLocale={currentLocale} />
                     </div>
                     {headings !== false && headings.length > 0 && (
                       <div class="border-border bg-background/95 supports-[backdrop-filter]:bg-background/80 sticky top-14 z-20 -mx-4 mt-3 border-y px-4 py-2 backdrop-blur lg:-mx-6 lg:px-6 xl:hidden">

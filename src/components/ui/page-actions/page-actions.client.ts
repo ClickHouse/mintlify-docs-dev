@@ -10,8 +10,6 @@ function initPageActions(root: HTMLElement): () => void {
   const copiedLabel = root.dataset.copiedLabel ?? "Copied";
   const copyFailedLabel = root.dataset.copyFailedLabel ?? "Couldn't copy";
 
-  if (!copyBtn || !mdUrl) return () => {};
-
   let resetTimer: number | undefined;
 
   function showState(state: "copied" | "error") {
@@ -45,6 +43,8 @@ function initPageActions(root: HTMLElement): () => void {
       showState("error");
     }
   }
+
+  if (!copyBtn || !mdUrl) return () => {};
 
   copyBtn.addEventListener("click", handleCopyPage);
 
