@@ -89,7 +89,6 @@ test("Astro Inkeep integrations use the exact bundled React package", () => {
 
 test("Nimbus MutationObservers schedule their work per animation frame", () => {
   for (const source of [
-    "src/components/ui/sidebar/sidebar.client.ts",
     "src/components/ui/dialog/dialog.client.ts",
     "src/scripts/kapa.ts",
   ]) {

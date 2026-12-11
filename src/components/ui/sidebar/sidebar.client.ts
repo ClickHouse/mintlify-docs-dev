@@ -8,31 +8,9 @@ const STORAGE_KEY = "sidebar-state";
 let sidebarNavigationScrollPending: number | undefined;
 let sidebarNavigationScrollInFlight: number | undefined;
 
-interface SidebarState {
-  hash: string;
-  open: Record<string, boolean>;
-  scroll: number;
-}
-
 function ownedTrigger(group: HTMLElement): HTMLElement | undefined {
   return Array.from(group.querySelectorAll<HTMLElement>("[data-nb-collapsible-trigger]"))
     .find((candidate) => candidate.closest("[data-nb-sidebar-group]") === group);
-}
-
-function ownedLabel(group: HTMLElement): HTMLElement | undefined {
-  return Array.from(group.querySelectorAll<HTMLElement>("[data-nb-sidebar-group-label]"))
-    .find((candidate) => candidate.closest("[data-nb-sidebar-group]") === group);
-}
-
-function groupKey(group: HTMLElement): string {
-  const labels: string[] = [];
-  let current: HTMLElement | null = group;
-  while (current) {
-    const label = ownedLabel(current)?.textContent?.trim().replace(/\s+/g, " ") ?? "";
-    labels.unshift(label);
-    current = current.parentElement?.closest<HTMLElement>("[data-nb-sidebar-group]") ?? null;
-  }
-  return labels.join("\u001f");
 }
 
 export function initSidebar(root: HTMLElement): () => void {
@@ -198,7 +176,7 @@ function openGroup(group: HTMLElement): void {
 }
 
 // ---------------------------------------------------------------------------
-// Persistence (open state + scroll)
+// Scroll persistence (disclosure choices are saved in DocsLayout).
 // ---------------------------------------------------------------------------
 
 function initPersistence(root: HTMLElement): (() => void) | null {
@@ -249,21 +227,9 @@ function initPersistence(root: HTMLElement): (() => void) | null {
 
   window.addEventListener("click", handleSidebarClick, true);
 
-  function readState(): SidebarState {
-    const groups = root.querySelectorAll<HTMLElement>("[data-nb-sidebar-group]");
-    const open: Record<string, boolean> = {};
-    groups.forEach((group) => {
-      const trigger = ownedTrigger(group);
-      // Fixed section headings have no disclosure trigger and always remain
-      // open. Recording them as open also repairs state written by older code.
-      open[groupKey(group)] = !trigger || trigger.getAttribute("data-nb-state") === "open";
-    });
-    return { hash, open, scroll: scrollHost.scrollTop };
-  }
-
   function save() {
     try {
-      sessionStorage.setItem(STORAGE_KEY, JSON.stringify(readState()));
+      sessionStorage.setItem(STORAGE_KEY, JSON.stringify({ hash, scroll: scrollHost.scrollTop }));
     } catch {}
   }
 
@@ -276,37 +242,23 @@ function initPersistence(root: HTMLElement): (() => void) | null {
     });
   }
 
-  // Observe the whole tree so disclosures inserted by lazy navigation
-  // fragments are persisted too. A restored or lazy-loaded branch can update
-  // many disclosure attributes together, so persist at most once per frame.
-  const observer = new MutationObserver(scheduleSave);
-  observer.observe(root, {
-    subtree: true,
-    attributes: true,
-    attributeFilter: ["data-nb-state"],
-  });
-
   function handleVisibility() {
     if (document.visibilityState === "hidden") save();
   }
   document.addEventListener("visibilitychange", handleVisibility);
   window.addEventListener("pagehide", save);
 
-  function handleScroll() {
-    scheduleSave();
-  }
-  scrollHost.addEventListener("scroll", handleScroll);
+  scrollHost.addEventListener("scroll", scheduleSave);
 
   return () => {
     // Nimbus tears down mounted components on astro:before-swap, before a
     // listener registered by this component would run. Save synchronously here
     // so the destination receives the outgoing tree's actual scroll position.
     save();
-    observer.disconnect();
     window.removeEventListener("click", handleSidebarClick, true);
     document.removeEventListener("visibilitychange", handleVisibility);
     window.removeEventListener("pagehide", save);
-    scrollHost.removeEventListener("scroll", handleScroll);
+    scrollHost.removeEventListener("scroll", scheduleSave);
     cancelAnimationFrame(saveFrame);
   };
 }

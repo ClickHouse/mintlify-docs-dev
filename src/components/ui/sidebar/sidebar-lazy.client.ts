@@ -9,6 +9,7 @@ import { makeDisclosure } from "@cloudflare/nimbus-docs/client";
 declare global {
   interface Window {
     __chSidebarLazyBound?: boolean;
+    __chRestoreSidebarDisclosures?: (root: Element) => void;
   }
 }
 
@@ -39,6 +40,8 @@ async function load(placeholder: HTMLElement) {
     const list = tpl.content.querySelector("[data-nb-sidebar-children]") ?? tpl.content.firstElementChild;
     if (!list) throw new Error("empty fragment");
     placeholder.replaceWith(list);
+    // Apply saved nested choices before Nimbus reads the fragment's defaults.
+    window.__chRestoreSidebarDisclosures?.(list);
     bindCollapsibles(list);
     await loadOpenGroups(list);
   } catch (err) {
