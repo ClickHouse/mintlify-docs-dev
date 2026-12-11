@@ -20,6 +20,7 @@ const MDX_GLOBALS = [
   "Card", "CardGroup", "Frame", "Badge", "Tooltip", "Columns", "Update", "Icon", "Expandable", "View", "Visibility", "CodeBlock",
 ];
 const REACT_ISLAND_QUERY = "?clickhouse-react-island";
+const PACKAGE_INKEEP_COMPONENTS = new Set(["GlobalSearch", "SectionSearch"]);
 
 // Mintlify injected these identifiers for old knowledge-base diagrams. The
 // files are already public assets in this repository, so preserve the source
@@ -97,7 +98,8 @@ export function mintlifySnippets(): Plugin {
       // in `components`. Treat both forms as islands.
       const m = source.match(/^\/snippets\/(?:([A-Za-z-]+)\/)?components\/(?:([A-Za-z0-9_]+)\/)?([A-Za-z0-9_]+)\.jsx?$/);
       if (m && interactive.has(m[3]) && (!m[2] || m[2] === m[3])) {
-        const wrapper = path.join(root, "src/generated/compat-wrappers", m[1] ?? "", `${m[3]}.ts`);
+        const locale = PACKAGE_INKEEP_COMPONENTS.has(m[3]) ? "" : (m[1] ?? "");
+        const wrapper = path.join(root, "src/generated/compat-wrappers", locale, `${m[3]}.ts`);
         if (fs.existsSync(wrapper)) return wrapper;
       }
       const candidates = snippetTargets(source, importer).flatMap((target) => {

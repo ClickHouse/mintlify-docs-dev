@@ -61,6 +61,15 @@ const llmsUrl = Astro.site
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <script is:inline>
       (() => {
+        // Inline scripts in a swapped document execute again. Keep one stable
+        // set of document-level listeners and one history-position map for the
+        // lifetime of the ClientRouter session.
+        if (window.__nbShellNavigationBound) {
+          window.__nbApplyTheme?.();
+          return;
+        }
+        window.__nbShellNavigationBound = true;
+
         const KEY = "ui-mode";
         const media = window.matchMedia("(prefers-color-scheme: dark)");
         let inputModality = "keyboard";
@@ -167,6 +176,7 @@ const llmsUrl = Astro.site
     {markdownUrl && !isHiddenVersion && <AgentDirective markdownUrl={markdownUrl} llmsUrl={llmsUrl} />}
     <div id="content-container">
       <slot />
+      <footer id="ch-custom-footer" transition:persist="clickhouse-footer"></footer>
     </div>
     <script>
       // Reuse the same footer source that is deployed on the Mintlify site.

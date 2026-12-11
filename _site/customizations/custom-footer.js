@@ -404,9 +404,20 @@
     return true;
   }
 
+  function populateFooter(wrapper) {
+    injectStyles();
+    wrapper.style.cssText = "width:100%;padding:64px 24px 32px;";
+    wrapper.innerHTML = buildFooterHtml();
+    wrapper.setAttribute("data-ch-custom-footer-ready", "");
+  }
+
   function injectFooter() {
     // Already injected — just make sure it's still positioned at the end.
-    if (document.getElementById(FOOTER_ID)) {
+    var existing = document.getElementById(FOOTER_ID);
+    if (existing) {
+      if (!existing.hasAttribute("data-ch-custom-footer-ready")) {
+        populateFooter(existing);
+      }
       return ensureFooterAtEnd();
     }
 
@@ -421,12 +432,9 @@
     }
 
     // Inject styles and create footer
-    injectStyles();
-
     var wrapper = document.createElement("footer");
     wrapper.id = FOOTER_ID;
-    wrapper.style.cssText = "width:100%;padding:64px 24px 32px;";
-    wrapper.innerHTML = buildFooterHtml();
+    populateFooter(wrapper);
 
     // In the Maple theme, #content-container is a flex-row, so appending
     // there makes the footer a horizontal sibling of the content columns.

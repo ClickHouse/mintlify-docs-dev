@@ -126,30 +126,30 @@ const titleParts = parseInlineCode(title);
           )}
 
           {/* Sidebar disclosure restore — pre-sets data attributes before the
-              disclosure module loads so open state survives navigation.
-              The `aria-hidden` attribute keeps Astro from bundling this as a
-              deferred module: it MUST stay inline to run before the disclosure
-              mounts, else the first click sees stale state.
-              Only emit when the sidebar is rendered; otherwise the script is
-              dead code (the `desktop-sidebar` element doesn't exist). */}
-          {showSidebar && (
-          <script aria-hidden="true">
+              disclosure module mounts so open state survives navigation. */}
+          {showSidebar && !hasSidebar && (
+          <script is:inline>
           (function () {
+            const persistedSidebar = "[data-nb-sidebar-persist]";
+
+            function storageKey(sidebar) {
+              return "sidebar-disclosures:" + sidebar.dataset.nbSidebarHash;
+            }
+
             function setGroupOpen(group, open) {
               const trigger = Array.from(group.querySelectorAll("[data-nb-collapsible-trigger]"))
                 .find((candidate) => candidate.closest("[data-nb-sidebar-group]") === group);
+              // Fixed section headings have no disclosure of their own.
+              if (!trigger) return;
               const panel = Array.from(group.querySelectorAll("[data-nb-collapsible-content]"))
                 .find((candidate) => candidate.closest("[data-nb-sidebar-group]") === group);
-              // Top-level section headings have no trigger and are not
-              // collapsible. Keep their panels open even if an older saved
-              // state recorded the first nested trigger as their own.
-              const shouldOpen = trigger ? open : true;
-              group.setAttribute("data-nb-default-open", shouldOpen ? "true" : "false");
+              // Keep the destination visible if its link is inside the panel.
+              // Only explicit toggles update the stored choice.
+              const shouldOpen = open || Boolean(panel?.querySelector("[aria-current='page']"));
+              group.setAttribute("data-nb-default-open", String(shouldOpen));
               const state = shouldOpen ? "open" : "closed";
-              if (trigger) {
-                trigger.setAttribute("data-nb-state", state);
-                trigger.setAttribute("aria-expanded", String(shouldOpen));
-              }
+              trigger.setAttribute("data-nb-state", state);
+              trigger.setAttribute("aria-expanded", String(shouldOpen));
               if (panel) {
                 panel.setAttribute("data-nb-state", state);
                 panel.toggleAttribute("inert", !shouldOpen);
@@ -172,44 +172,47 @@ const titleParts = parseInlineCode(title);
               return labels.join("\u001f");
             }
 
-            function restore() {
+            function restore(root) {
+              const sidebar = root?.closest(persistedSidebar);
+              if (!sidebar) return;
               try {
                 if (!matchMedia("(min-width: 64rem)").matches) return;
-                const sidebar = document.getElementById("desktop-sidebar");
-                if (!sidebar) return;
-                const scrollHost = sidebar.querySelector(".ch-sidebar-scroll");
-                if (!scrollHost) return;
-                const content = scrollHost.querySelector("[data-nb-sidebar]");
-                if (!content) return;
-
-                const raw = sessionStorage.getItem("sidebar-state");
-                let state;
-                if (raw) {
-                  state = JSON.parse(raw);
-                  if (state && content.dataset.nbSidebarHash === state.hash) {
-                    const groups = content.querySelectorAll("[data-nb-sidebar-group]");
-                    // Positional arrays written by older builds are unsafe:
-                    // lazy fragments can insert groups at different indexes on
-                    // the next route. Only restore the stable keyed format.
-                    const open = state.open && !Array.isArray(state.open) ? state.open : null;
-                    if (open) {
-                      for (const group of groups) {
-                        const value = open[groupKey(group)];
-                        if (typeof value === "boolean") {
-                          setGroupOpen(group, value || Boolean(group.querySelector("[aria-current='page']")));
-                        }
-                      }
-                    }
-                  }
+                const choices = JSON.parse(sessionStorage.getItem(storageKey(sidebar)) ?? "null");
+                if (!choices) return;
+                for (const group of root.querySelectorAll("[data-nb-sidebar-group]")) {
+                  const value = choices[groupKey(group)];
+                  if (typeof value === "boolean") setGroupOpen(group, value);
                 }
               } catch (_) {}
             }
 
-            restore();
-            if (!window.__nbSidebarRestoreBound) {
-              window.__nbSidebarRestoreBound = true;
-              document.addEventListener("astro:after-swap", restore);
+            function saveChoice(event) {
+              // Nimbus updates the trigger synchronously before this bubbles.
+              // Filter-driven clicks and route defaults aren't user choices.
+              if (!event.isTrusted || !(event.target instanceof Element)) return;
+              const trigger = event.target.closest("[data-nb-collapsible-trigger]");
+              const group = trigger?.closest("[data-nb-sidebar-group]");
+              const sidebar = group?.closest(persistedSidebar);
+              if (!sidebar) return;
+              const state = trigger.getAttribute("data-nb-state");
+              if (state !== "open" && state !== "closed") return;
+              try {
+                const key = storageKey(sidebar);
+                const choices = JSON.parse(sessionStorage.getItem(key) ?? "{}");
+                sessionStorage.setItem(key, JSON.stringify({
+                  ...choices,
+                  [groupKey(group)]: state === "open",
+                }));
+              } catch (_) {}
             }
+
+            restore(document.querySelector(persistedSidebar));
+            if (window.__chRestoreSidebarDisclosures) return;
+            window.__chRestoreSidebarDisclosures = restore;
+            document.addEventListener("astro:before-swap", (event) => {
+              restore(event.newDocument.querySelector(persistedSidebar));
+            });
+            document.addEventListener("click", saveChoice);
           })();
           </script>
           )}

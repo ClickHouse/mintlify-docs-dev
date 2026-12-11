@@ -5,32 +5,12 @@ import { loadOpenGroups } from "./sidebar-lazy.client";
 import { revealActiveSidebarLink } from "./sidebar-scroll";
 
 const STORAGE_KEY = "sidebar-state";
-
-interface SidebarState {
-  hash: string;
-  open: Record<string, boolean>;
-  scroll: number;
-}
+let sidebarNavigationScrollPending: number | undefined;
+let sidebarNavigationScrollInFlight: number | undefined;
 
 function ownedTrigger(group: HTMLElement): HTMLElement | undefined {
   return Array.from(group.querySelectorAll<HTMLElement>("[data-nb-collapsible-trigger]"))
     .find((candidate) => candidate.closest("[data-nb-sidebar-group]") === group);
-}
-
-function ownedLabel(group: HTMLElement): HTMLElement | undefined {
-  return Array.from(group.querySelectorAll<HTMLElement>("[data-nb-sidebar-group-label]"))
-    .find((candidate) => candidate.closest("[data-nb-sidebar-group]") === group);
-}
-
-function groupKey(group: HTMLElement): string {
-  const labels: string[] = [];
-  let current: HTMLElement | null = group;
-  while (current) {
-    const label = ownedLabel(current)?.textContent?.trim().replace(/\s+/g, " ") ?? "";
-    labels.unshift(label);
-    current = current.parentElement?.closest<HTMLElement>("[data-nb-sidebar-group]") ?? null;
-  }
-  return labels.join("\u001f");
 }
 
 export function initSidebar(root: HTMLElement): () => void {
@@ -53,6 +33,14 @@ export function initSidebar(root: HTMLElement): () => void {
     delete root.dataset.chSidebarScroll;
   }
 
+  // Apply the transferred offset before async lazy-group restoration. Waiting
+  // for loadOpenGroups leaves the new sidebar visibly parked at the top and
+  // then jumps it back several frames after the page swap.
+  if (persist && storedScroll !== undefined) {
+    const scrollHost = root.closest<HTMLElement>(".ch-sidebar-scroll");
+    if (scrollHost) scrollHost.scrollTop = storedScroll;
+  }
+
   const filterTeardown = initFilter(root);
   if (filterTeardown) teardowns.push(filterTeardown);
 
@@ -69,7 +57,17 @@ export function initSidebar(root: HTMLElement): () => void {
   const frame = requestAnimationFrame(async () => {
     await loadOpenGroups(root);
     if (cancelled) return;
-    if (persist) revealActiveSidebarLink(root, storedScroll);
+    if (persist) {
+      const scrollHost = root.closest<HTMLElement>(".ch-sidebar-scroll");
+      if (root.hasAttribute("data-ch-sidebar-preserve-scroll") && storedScroll !== undefined) {
+        // A sidebar link was necessarily visible when selected. Keep the rail
+        // pixel-stable instead of re-centering each adjacent destination.
+        if (scrollHost) scrollHost.scrollTop = storedScroll;
+      } else {
+        revealActiveSidebarLink(root, storedScroll);
+      }
+      root.removeAttribute("data-ch-sidebar-preserve-scroll");
+    }
   });
   teardowns.push(() => {
     cancelled = true;
@@ -178,7 +176,7 @@ function openGroup(group: HTMLElement): void {
 }
 
 // ---------------------------------------------------------------------------
-// Persistence (open state + scroll)
+// Scroll persistence (disclosure choices are saved in DocsLayout).
 // ---------------------------------------------------------------------------
 
 function initPersistence(root: HTMLElement): (() => void) | null {
@@ -190,7 +188,10 @@ function initPersistence(root: HTMLElement): (() => void) | null {
     root;
   const hash = root.dataset.nbSidebarHash ?? "";
 
-  function handleLandingPageClick(event: MouseEvent): void {
+  // Window capture runs before Astro's document capture, but unlike pointerdown
+  // it only records an activation that actually reached the click stage.
+  function handleSidebarClick(event: MouseEvent): void {
+    sidebarNavigationScrollPending = undefined;
     if (
       event.defaultPrevented ||
       event.button !== 0 ||
@@ -204,45 +205,42 @@ function initPersistence(root: HTMLElement): (() => void) | null {
 
     const target = event.target;
     if (!(target instanceof Element)) return;
-    const link = target.closest<HTMLAnchorElement>("[data-nb-sidebar-group-landing] > a");
+    const link = target.closest<HTMLAnchorElement>("a[href]");
     if (!link || !root.contains(link) || link.target === "_blank") return;
 
-    // Selecting a group's landing page also selects that group. Open it before
-    // Astro captures disclosure state for the route swap; unrelated groups
-    // retain the exact state chosen by the user.
-    const group = link.closest<HTMLElement>("[data-nb-sidebar-group]");
-    const trigger = group && ownedTrigger(group);
-    if (trigger?.getAttribute("data-nb-state") === "closed") trigger.click();
-  }
+    const destination = new URL(link.href, location.href);
+    const isNavigation =
+      destination.origin === location.origin &&
+      (destination.pathname !== location.pathname || destination.search !== location.search);
+    if (!isNavigation) return;
 
-  root.addEventListener("click", handleLandingPageClick);
-
-  function readState(): SidebarState {
-    const groups = root.querySelectorAll<HTMLElement>("[data-nb-sidebar-group]");
-    const open: Record<string, boolean> = {};
-    groups.forEach((group) => {
-      const trigger = ownedTrigger(group);
-      // Fixed section headings have no disclosure trigger and always remain
-      // open. Recording them as open also repairs state written by older code.
-      open[groupKey(group)] = !trigger || trigger.getAttribute("data-nb-state") === "open";
+    const capturedScroll = scrollHost.scrollTop;
+    sidebarNavigationScrollPending = capturedScroll;
+    // Astro consumes this synchronously from its click handler. If another
+    // handler cancels navigation, do not leak the capture into a later route.
+    queueMicrotask(() => {
+      if (sidebarNavigationScrollPending === capturedScroll) {
+        sidebarNavigationScrollPending = undefined;
+      }
     });
-    return { hash, open, scroll: scrollHost.scrollTop };
   }
+
+  window.addEventListener("click", handleSidebarClick, true);
 
   function save() {
     try {
-      sessionStorage.setItem(STORAGE_KEY, JSON.stringify(readState()));
+      sessionStorage.setItem(STORAGE_KEY, JSON.stringify({ hash, scroll: scrollHost.scrollTop }));
     } catch {}
   }
 
-  // Observe the whole tree so disclosures inserted by lazy navigation
-  // fragments are persisted too.
-  const observer = new MutationObserver(save);
-  observer.observe(root, {
-    subtree: true,
-    attributes: true,
-    attributeFilter: ["data-nb-state"],
-  });
+  let saveFrame = 0;
+  function scheduleSave() {
+    if (saveFrame) return;
+    saveFrame = requestAnimationFrame(() => {
+      saveFrame = 0;
+      save();
+    });
+  }
 
   function handleVisibility() {
     if (document.visibilityState === "hidden") save();
@@ -250,24 +248,18 @@ function initPersistence(root: HTMLElement): (() => void) | null {
   document.addEventListener("visibilitychange", handleVisibility);
   window.addEventListener("pagehide", save);
 
-  let raf = 0;
-  function handleScroll() {
-    cancelAnimationFrame(raf);
-    raf = requestAnimationFrame(save);
-  }
-  scrollHost.addEventListener("scroll", handleScroll);
+  scrollHost.addEventListener("scroll", scheduleSave);
 
   return () => {
     // Nimbus tears down mounted components on astro:before-swap, before a
     // listener registered by this component would run. Save synchronously here
     // so the destination receives the outgoing tree's actual scroll position.
     save();
-    observer.disconnect();
-    root.removeEventListener("click", handleLandingPageClick);
+    window.removeEventListener("click", handleSidebarClick, true);
     document.removeEventListener("visibilitychange", handleVisibility);
     window.removeEventListener("pagehide", save);
-    scrollHost.removeEventListener("scroll", handleScroll);
-    cancelAnimationFrame(raf);
+    scrollHost.removeEventListener("scroll", scheduleSave);
+    cancelAnimationFrame(saveFrame);
   };
 }
 
@@ -301,14 +293,41 @@ function initPersistence(root: HTMLElement): (() => void) | null {
 
 // Transfer position only between identical navigation trees. Register before
 // mount so this runs while the outgoing sidebar is still mounted.
+let pendingSidebarScroll: number | undefined;
+
+document.addEventListener("astro:before-preparation", () => {
+  sidebarNavigationScrollInFlight = sidebarNavigationScrollPending;
+  sidebarNavigationScrollPending = undefined;
+});
+
 document.addEventListener("astro:before-swap", (event) => {
   const current = document.querySelector<HTMLElement>("[data-nb-sidebar-persist]");
   const incoming = (event as Event & { newDocument: Document }).newDocument
     .querySelector<HTMLElement>("[data-nb-sidebar-persist]");
   const host = current?.closest<HTMLElement>(".ch-sidebar-scroll");
   if (host && current && incoming && current.dataset.nbSidebarHash === incoming.dataset.nbSidebarHash) {
-    incoming.dataset.chSidebarScroll = String(host.scrollTop);
+    // Nimbus can reposition the outgoing rail while handling the click. For a
+    // sidebar navigation, transfer the offset captured before that handling.
+    pendingSidebarScroll = sidebarNavigationScrollInFlight ?? host.scrollTop;
+    incoming.dataset.chSidebarScroll = String(pendingSidebarScroll);
+    if (sidebarNavigationScrollInFlight !== undefined) {
+      incoming.setAttribute("data-ch-sidebar-preserve-scroll", "");
+    }
+  } else {
+    pendingSidebarScroll = undefined;
   }
+});
+
+// Restore in the swap lifecycle, before the sidebar island remounts or its
+// lazy groups finish loading. This avoids exposing a frame at scrollTop=0.
+document.addEventListener("astro:after-swap", () => {
+  const transferredScroll = pendingSidebarScroll;
+  pendingSidebarScroll = undefined;
+  sidebarNavigationScrollInFlight = undefined;
+  if (transferredScroll === undefined) return;
+  const incoming = document.querySelector<HTMLElement>("[data-nb-sidebar-persist]");
+  const host = incoming?.closest<HTMLElement>(".ch-sidebar-scroll");
+  if (host) host.scrollTop = transferredScroll;
 });
 
 mount("[data-nb-sidebar]", initSidebar);
