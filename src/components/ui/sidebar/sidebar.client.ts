@@ -1,7 +1,7 @@
 /** Sidebar runtime: filter, persistence, "/" shortcut. */
 
 import { mount } from "@cloudflare/nimbus-docs/client";
-import { loadOpenGroups } from "./sidebar-lazy.client";
+import { loadOpenGroups, restoreLoadedSidebarGroups } from "./sidebar-lazy.client";
 import { revealActiveSidebarLink } from "./sidebar-scroll";
 
 const STORAGE_KEY = "sidebar-state";
@@ -186,7 +186,19 @@ function initPersistence(root: HTMLElement): (() => void) | null {
     root.closest<HTMLElement>(".ch-sidebar-scroll") ??
     root.closest<HTMLElement>("aside") ??
     root;
+  const sidebar = scrollHost.closest<HTMLElement>("[data-nb-desktop-sidebar]");
   const hash = root.dataset.nbSidebarHash ?? "";
+
+  // WebKit can forward wheel input over sidebar controls and panes that fit
+  // without a scrollbar, where CSS scroll containment has no effect.
+  function containSidebarWheel(event: WheelEvent): void {
+    if (
+      event.ctrlKey || event.shiftKey || Math.abs(event.deltaY) <= Math.abs(event.deltaX) ||
+      !(event.target instanceof Element)
+    ) return;
+    const pane = event.target.closest(".ch-sidebar-scroll, .ch-language-selector-menu");
+    if (!pane || pane.scrollHeight <= pane.clientHeight) event.preventDefault();
+  }
 
   // Window capture runs before Astro's document capture, but unlike pointerdown
   // it only records an activation that actually reached the click stage.
@@ -249,6 +261,7 @@ function initPersistence(root: HTMLElement): (() => void) | null {
   window.addEventListener("pagehide", save);
 
   scrollHost.addEventListener("scroll", scheduleSave);
+  sidebar?.addEventListener("wheel", containSidebarWheel, { passive: false });
 
   return () => {
     // Nimbus tears down mounted components on astro:before-swap, before a
@@ -259,6 +272,7 @@ function initPersistence(root: HTMLElement): (() => void) | null {
     document.removeEventListener("visibilitychange", handleVisibility);
     window.removeEventListener("pagehide", save);
     scrollHost.removeEventListener("scroll", scheduleSave);
+    sidebar?.removeEventListener("wheel", containSidebarWheel);
     cancelAnimationFrame(saveFrame);
   };
 }
@@ -304,6 +318,12 @@ document.addEventListener("astro:before-swap", (event) => {
   const current = document.querySelector<HTMLElement>("[data-nb-sidebar-persist]");
   const incoming = (event as Event & { newDocument: Document }).newDocument
     .querySelector<HTMLElement>("[data-nb-sidebar-persist]");
+  if (incoming) {
+    // Populate open groups before restoring the scroll offset. A placeholder
+    // can make the new pane too short to hold the outgoing scroll position.
+    window.__chRestoreSidebarDisclosures?.(incoming);
+    restoreLoadedSidebarGroups(incoming);
+  }
   const host = current?.closest<HTMLElement>(".ch-sidebar-scroll");
   if (host && current && incoming && current.dataset.nbSidebarHash === incoming.dataset.nbSidebarHash) {
     // Nimbus can reposition the outgoing rail while handling the click. For a
