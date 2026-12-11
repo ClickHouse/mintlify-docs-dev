@@ -9,7 +9,7 @@
  * top level is already the active tab's children) agree.
  */
 import type { SidebarItem } from "@cloudflare/nimbus-docs/types";
-import { withBase } from "./base";
+import { stripBase, withBase } from "./base";
 
 /** Groups with fewer children than this are rendered inline even when collapsed. */
 export const LAZY_MIN_CHILDREN = 6;
@@ -58,15 +58,16 @@ type NavigationIndex = {
 
 const navigationIndexes = new WeakMap<ConfigItem[], NavigationIndex>();
 const normPath = (value: string): string => value.replace(/\/+$/, "") || "/";
+const routePath = (value: string): string => normPath(stripBase(value));
 
 function internalLinks(nodes: ConfigItem[]): string[] {
   const links: string[] = [];
   for (const node of nodes) {
     if ("items" in node) {
-      if (node.landing) links.push(normPath(withBase(node.landing)));
+      if (node.landing) links.push(routePath(node.landing));
       links.push(...internalLinks(node.items));
     } else if (!/^(https?:)?\/\//.test(node.link)) {
-      links.push(normPath(withBase(node.link)));
+      links.push(routePath(node.link));
     }
   }
   return links;
@@ -188,7 +189,12 @@ export function assignLazyKeys<T extends SidebarItem>(items: T[], path: string[]
  * lazy fragments (`/nav/<locale>/...`).
  */
 export function buildRailFromConfig(items: ConfigItem[], currentPath: string, keyPrefix: string[] = []): SidebarItem[] {
-  const target = normPath(currentPath);
+  // Astro can expose a pathname either with or without the configured base,
+  // depending on whether this runs during a static build or at the deployed
+  // URL. Index routes in their base-less form so both `/concepts` and
+  // `/docs/concepts` select the Concepts rail instead of falling back to the
+  // entire Database menu.
+  const target = routePath(currentPath);
   const index = navigationIndex(items);
   const location = index.locations.get(target);
   const railItems = location?.railItems ?? index.tabs[0]?.items;
@@ -200,9 +206,9 @@ export function buildRailFromConfig(items: ConfigItem[], currentPath: string, ke
     let any = false;
     for (const n of nodes) {
       if (n.type === "link") {
-        if (normPath(n.href) === target) { (n as { isCurrent?: boolean }).isCurrent = true; any = true; }
+        if (routePath(n.href) === target) { (n as { isCurrent?: boolean }).isCurrent = true; any = true; }
       } else if (n.type === "group") {
-        const indexHit = Boolean(n.indexHref && normPath(n.indexHref) === target);
+        const indexHit = Boolean(n.indexHref && routePath(n.indexHref) === target);
         if (indexHit) n.indexIsCurrent = true;
         const hit = mark(n.children);
         // SidebarGroup uses the active path for the initial server-rendered
@@ -218,19 +224,19 @@ export function buildRailFromConfig(items: ConfigItem[], currentPath: string, ke
 
 /** Top-level sections (tabs) for the header, from the generated config tree. */
 export function sectionsFromConfig(items: ConfigItem[], currentPath: string): Array<{ label: string; href: string; isActive: boolean }> {
-  const target = normPath(currentPath);
+  const target = routePath(currentPath);
   const index = navigationIndex(items);
   const activeTab = index.locations.get(target)?.tabIndex ?? -1;
   return index.tabs.map((tab, tabIndex) => ({
     label: tab.label,
-    href: index.firstLinks[tabIndex],
+    href: withBase(index.firstLinks[tabIndex]),
     isActive: tabIndex === activeTab,
   }));
 }
 
 /** Mobile selectors share the desktop rail's page-to-tab index. */
 export function mobileSectionsFromConfig(items: ConfigItem[], currentPath: string) {
-  const target = normPath(currentPath);
+  const target = routePath(currentPath);
   const index = navigationIndex(items);
   const location = index.locations.get(target);
   if (!location || location.tabIndex === 0) return [];
