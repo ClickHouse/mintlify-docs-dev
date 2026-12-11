@@ -141,13 +141,16 @@ const messages = uiStrings(currentLocale);
               if (!trigger) return;
               const panel = Array.from(group.querySelectorAll("[data-nb-collapsible-content]"))
                 .find((candidate) => candidate.closest("[data-nb-sidebar-group]") === group);
-              group.setAttribute("data-nb-default-open", String(open));
-              const state = open ? "open" : "closed";
+              // Keep the destination visible if its link is inside the panel.
+              // Only explicit toggles update the stored choice.
+              const shouldOpen = open || Boolean(panel?.querySelector("[aria-current='page']"));
+              group.setAttribute("data-nb-default-open", String(shouldOpen));
+              const state = shouldOpen ? "open" : "closed";
               trigger.setAttribute("data-nb-state", state);
-              trigger.setAttribute("aria-expanded", String(open));
+              trigger.setAttribute("aria-expanded", String(shouldOpen));
               if (panel) {
                 panel.setAttribute("data-nb-state", state);
-                panel.toggleAttribute("inert", !open);
+                panel.toggleAttribute("inert", !shouldOpen);
               }
             }
 
@@ -184,7 +187,7 @@ const messages = uiStrings(currentLocale);
             function saveChoice(event) {
               // Nimbus updates the trigger synchronously before this bubbles.
               // Filter-driven clicks and route defaults aren't user choices.
-              if (!event.isTrusted || !event.defaultPrevented || !(event.target instanceof Element)) return;
+              if (!event.isTrusted || !(event.target instanceof Element)) return;
               const trigger = event.target.closest("[data-nb-collapsible-trigger]");
               const group = trigger?.closest("[data-nb-sidebar-group]");
               const sidebar = group?.closest(persistedSidebar);
