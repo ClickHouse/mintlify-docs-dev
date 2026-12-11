@@ -5,6 +5,8 @@ import { loadOpenGroups } from "./sidebar-lazy.client";
 import { revealActiveSidebarLink } from "./sidebar-scroll";
 
 const STORAGE_KEY = "sidebar-state";
+let sidebarNavigationScrollPending: number | undefined;
+let sidebarNavigationScrollInFlight: number | undefined;
 
 interface SidebarState {
   hash: string;
@@ -77,7 +79,17 @@ export function initSidebar(root: HTMLElement): () => void {
   const frame = requestAnimationFrame(async () => {
     await loadOpenGroups(root);
     if (cancelled) return;
-    if (persist) revealActiveSidebarLink(root, storedScroll);
+    if (persist) {
+      const scrollHost = root.closest<HTMLElement>(".ch-sidebar-scroll");
+      if (root.hasAttribute("data-ch-sidebar-preserve-scroll") && storedScroll !== undefined) {
+        // A sidebar link was necessarily visible when selected. Keep the rail
+        // pixel-stable instead of re-centering each adjacent destination.
+        if (scrollHost) scrollHost.scrollTop = storedScroll;
+      } else {
+        revealActiveSidebarLink(root, storedScroll);
+      }
+      root.removeAttribute("data-ch-sidebar-preserve-scroll");
+    }
   });
   teardowns.push(() => {
     cancelled = true;
@@ -198,6 +210,44 @@ function initPersistence(root: HTMLElement): (() => void) | null {
     root;
   const hash = root.dataset.nbSidebarHash ?? "";
 
+  function markSidebarNavigation(target: EventTarget | null): void {
+    if (!(target instanceof Element)) return;
+    const link = target.closest<HTMLAnchorElement>("a[href]");
+    if (!link || !root.contains(link) || link.target === "_blank") return;
+
+    const destination = new URL(link.href, location.href);
+    const isNavigation =
+      destination.origin === location.origin &&
+      (destination.pathname !== location.pathname || destination.search !== location.search);
+    sidebarNavigationScrollPending = isNavigation ? scrollHost.scrollTop : undefined;
+  }
+
+  // Record the source before Astro's click interception starts the transition.
+  // Keyboard activation is captured on keydown for the same reason.
+  function handleSidebarPointerDown(event: PointerEvent): void {
+    sidebarNavigationScrollPending = undefined;
+    if (
+      event.defaultPrevented ||
+      event.button !== 0 ||
+      event.metaKey ||
+      event.ctrlKey ||
+      event.shiftKey ||
+      event.altKey
+    ) {
+      return;
+    }
+    markSidebarNavigation(event.target);
+  }
+
+  function handleSidebarKeyDown(event: KeyboardEvent): void {
+    if (event.defaultPrevented || event.key !== "Enter") return;
+    sidebarNavigationScrollPending = undefined;
+    markSidebarNavigation(event.target);
+  }
+
+  root.addEventListener("pointerdown", handleSidebarPointerDown);
+  root.addEventListener("keydown", handleSidebarKeyDown);
+
   function readState(): SidebarState {
     const groups = root.querySelectorAll<HTMLElement>("[data-nb-sidebar-group]");
     const open: Record<string, boolean> = {};
@@ -252,6 +302,8 @@ function initPersistence(root: HTMLElement): (() => void) | null {
     // so the destination receives the outgoing tree's actual scroll position.
     save();
     observer.disconnect();
+    root.removeEventListener("pointerdown", handleSidebarPointerDown);
+    root.removeEventListener("keydown", handleSidebarKeyDown);
     document.removeEventListener("visibilitychange", handleVisibility);
     window.removeEventListener("pagehide", save);
     scrollHost.removeEventListener("scroll", handleScroll);
@@ -291,14 +343,24 @@ function initPersistence(root: HTMLElement): (() => void) | null {
 // mount so this runs while the outgoing sidebar is still mounted.
 let pendingSidebarScroll: number | undefined;
 
+document.addEventListener("astro:before-preparation", () => {
+  sidebarNavigationScrollInFlight = sidebarNavigationScrollPending;
+  sidebarNavigationScrollPending = undefined;
+});
+
 document.addEventListener("astro:before-swap", (event) => {
   const current = document.querySelector<HTMLElement>("[data-nb-sidebar-persist]");
   const incoming = (event as Event & { newDocument: Document }).newDocument
     .querySelector<HTMLElement>("[data-nb-sidebar-persist]");
   const host = current?.closest<HTMLElement>(".ch-sidebar-scroll");
   if (host && current && incoming && current.dataset.nbSidebarHash === incoming.dataset.nbSidebarHash) {
-    pendingSidebarScroll = host.scrollTop;
+    // Nimbus can reposition the outgoing rail while handling the click. For a
+    // sidebar navigation, transfer the offset captured before that handling.
+    pendingSidebarScroll = sidebarNavigationScrollInFlight ?? host.scrollTop;
     incoming.dataset.chSidebarScroll = String(pendingSidebarScroll);
+    if (sidebarNavigationScrollInFlight !== undefined) {
+      incoming.setAttribute("data-ch-sidebar-preserve-scroll", "");
+    }
   } else {
     pendingSidebarScroll = undefined;
   }
@@ -307,11 +369,13 @@ document.addEventListener("astro:before-swap", (event) => {
 // Restore in the swap lifecycle, before the sidebar island remounts or its
 // lazy groups finish loading. This avoids exposing a frame at scrollTop=0.
 document.addEventListener("astro:after-swap", () => {
-  if (pendingSidebarScroll === undefined) return;
+  const transferredScroll = pendingSidebarScroll;
+  pendingSidebarScroll = undefined;
+  sidebarNavigationScrollInFlight = undefined;
+  if (transferredScroll === undefined) return;
   const incoming = document.querySelector<HTMLElement>("[data-nb-sidebar-persist]");
   const host = incoming?.closest<HTMLElement>(".ch-sidebar-scroll");
-  if (host) host.scrollTop = pendingSidebarScroll;
-  pendingSidebarScroll = undefined;
+  if (host) host.scrollTop = transferredScroll;
 });
 
 mount("[data-nb-sidebar]", initSidebar);
