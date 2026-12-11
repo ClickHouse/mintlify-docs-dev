@@ -14,6 +14,17 @@ test("ClientRouter navigation keeps the legacy anchor clearance and persistent c
   assert.match(layout, /historyScrollByEntry\.set\(currentHistoryIndex/);
   assert.match(layout, /historyScrollByEntry\.get\(targetHistoryIndex\)/);
   assert.doesNotMatch(layout, /historyScrollByEntry\.(?:set|get)\(event\.(?:from|to)\.href/);
+  assert.match(
+    layout,
+    /astro:after-swap[\s\S]*historyScrollDeadline = performance\.now\(\) \+ HISTORY_SCROLL_TIMEOUT_MS/,
+  );
+  assert.doesNotMatch(
+    layout,
+    /astro:before-preparation[\s\S]*historyScrollDeadline = performance\.now\(\)[\s\S]*astro:before-swap/,
+  );
+  assert.match(layout, /window\.addEventListener\("wheel", cancelPendingHistoryScroll/);
+  assert.match(layout, /window\.addEventListener\("touchstart", cancelPendingHistoryScroll/);
+  assert.match(layout, /HISTORY_SCROLL_KEYS\.has\(event\.key\)\) cancelPendingHistoryScroll\(event\)/);
   assert.match(layout, /astro:after-swap/);
   assert.match(layout, /astro:page-load/);
   assert.match(read("src/styles/prose.css"), /scroll-margin-top:\s*180px/);
