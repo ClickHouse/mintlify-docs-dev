@@ -17,6 +17,11 @@ const root = process.cwd();
 const scope = readScope(root);
 const output = path.join(root, ".remote", "public-build");
 const manifest = JSON.parse(fs.readFileSync(path.join(root, "remotes.json"), "utf8")) as { remotes: Remote[] };
+const INKEEP_VERSION = "0.5.119";
+const INKEEP_VENDOR_ASSETS = [
+  { packageName: "@inkeep/cxkit-js", source: "dist/embed.js", destination: "cxkit-js.js" },
+  { packageName: "@inkeep/cxkit-mintlify", source: "dist/index.js", destination: "cxkit-mintlify.js" },
+] as const;
 
 function relativeManifestPath(value: string, field: string): string {
   const normalized = value.replaceAll("\\", "/").replace(/^\/+|\/+$/g, "");
@@ -124,6 +129,27 @@ if (scope.deployTarget === "translations") {
   }
   materialize(path.join(root, "images"), path.join(output, "images"));
   materialize(path.join(root, "img"), path.join(output, "img"));
+}
+
+// Serve the prebuilt Inkeep browser bundles from the docs origin so the CSP
+// does not need to trust every script on a third-party CDN. The package and
+// public URL versions intentionally move together to keep deploys cache-safe.
+if (scope.deployTarget !== "translations") {
+  for (const asset of INKEEP_VENDOR_ASSETS) {
+    const packageRoot = path.join(root, "node_modules", asset.packageName);
+    const packageManifest = JSON.parse(
+      fs.readFileSync(path.join(packageRoot, "package.json"), "utf8"),
+    ) as { version?: string };
+    if (packageManifest.version !== INKEEP_VERSION) {
+      throw new Error(
+        `prepare-public: expected ${asset.packageName}@${INKEEP_VERSION}, found ${packageManifest.version ?? "unknown"}`,
+      );
+    }
+    materialize(
+      path.join(packageRoot, asset.source),
+      path.join(output, "vendor", "inkeep", INKEEP_VERSION, asset.destination),
+    );
+  }
 }
 
 for (const remote of manifest.remotes) {

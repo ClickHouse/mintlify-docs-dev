@@ -30,10 +30,9 @@
   // the *.mintlify.site source includes a /docs prefix.
   var INKEEP_PREVIEW_URL_RE = /^https?:\/\/private-7c7dfe99\.mintlify\.(?:app|site)\/(?:docs(?:\/|(?=[?#]|$)))?/;
 
-  // cxkit-mintlify CDN bundle, pinned to an exact version with its subresource integrity hash, so a
-  // compromised CDN or package release cannot run its code on the docs site. To update, change the version
-  // and set the hash of the new file: `curl -sS <url> | openssl dgst -sha384 -binary | openssl base64 -A`.
-  var INKEEP_SCRIPT_URL = 'https://cdn.jsdelivr.net/npm/@inkeep/cxkit-mintlify@0.5.119/dist/index.js';
+  // First-party copy emitted by prepare-public.ts from the exact npm package.
+  // Keep the version and integrity hash in sync when upgrading the dependency.
+  var INKEEP_SCRIPT_URL = '/docs/vendor/inkeep/0.5.119/cxkit-mintlify.js';
   var INKEEP_SCRIPT_INTEGRITY = 'sha384-OKNhfMZ+h0gW6FG70qh63B4y84W9fnZj2w7OfxSvMJF38jlZOgah0YnAXZ499OnJ';
 
   // ── Search tabs ──────────────────────────────────────────────────────────
@@ -132,7 +131,6 @@
     script.id = 'inkeep-cxkit-script';
     script.src = url;
     script.integrity = INKEEP_SCRIPT_INTEGRITY;
-    script.crossOrigin = 'anonymous';
     script.type = 'text/javascript';
     script.onload = callback;
     document.head.appendChild(script);
