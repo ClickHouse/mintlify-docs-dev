@@ -50,6 +50,14 @@ function render(locale: string): string {
   const urlLocale = locale === "en" ? "" : locale.toLowerCase();
   const assetBaseExpression = "import.meta.env.BASE_URL.replace(/\\/$/, \"\")";
   const rewrittenDefinitions = definitions
+    .replace(
+      /export const withDocsBase = \(href\) => \{[\s\S]*?^\};\r?\n\r?/m,
+      "",
+    )
+    .replace(
+      /export const navigateTo = \(event, href\) => \{[\s\S]*?^\};\r?\n\r?/m,
+      "",
+    )
     .replaceAll(
       "if (typeof window === 'undefined') return href;",
       urlLocale
@@ -67,13 +75,19 @@ function render(locale: string): string {
     .replace(
       /(export const McpLink = \(\{ children \}\) => \{\r?\n)\s+const assetBase = [^\r\n]+;\r?\n/,
       "$1",
-    );
+    )
+    .replaceAll("withDocsBase(", "homepageHref(")
+    .replaceAll(" onClick={(event) => navigateTo(event, resolvedHref)}", "")
+    .replaceAll(" onClick={(event) => navigateTo(event, href)}", "")
+    .replaceAll(" onClick={(event) => navigateTo(event, homepageHref(link.href))}", "");
   if (rewrittenDefinitions.includes("ch-mcp-icon")) {
     throw new Error(`Could not replace the homepage MCP icon in ${file}`);
   }
   return `// Generated from ${path.relative(root, file)}; do not edit.\n`
     + `import * as React from "react";\n`
     + `import { useEffect, useRef, useState } from "react";\n\n`
+    + `import { withBase } from "@/lib/base";\n\n`
+    + `const homepageHref = (href) => withBase(href.replace(/\\/index(?=[?#]|$)/, ""));\n\n`
     + `${rewrittenDefinitions}\n\n`
     + `const homepageStyle = ${JSON.stringify(style)};\n\n`
     + `export default function Homepage() {\n`
