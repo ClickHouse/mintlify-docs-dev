@@ -136,10 +136,10 @@ function navigationIndex(items: ConfigItem[]): NavigationIndex {
       for (const link of internalLinks([topGroup]))
         setLocation(link, topLocation);
 
-      // Databases and Products both use presentational menu sections above
-      // the entries that own a sidebar rail. Use their stable positions
-      // because GT translates the visible tab and section labels.
-      if (tabIndex !== 1 && tabIndex !== 2) return;
+      // Products always uses presentational menu sections above the entries
+      // that own a sidebar rail. Only some Database locales have that wrapper;
+      // the generator marks it so already-rooted locale groups stay intact.
+      if (tabIndex !== 2 && !(tabIndex === 1 && topGroup.section)) return;
       const sectionGroups = topGroup.items.filter(
         (item): item is ConfigGroup => "items" in item,
       );

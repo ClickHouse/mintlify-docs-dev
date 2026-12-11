@@ -12,6 +12,7 @@ const navigation = [
     items: [
       {
         label: "ClickHouse",
+        section: true,
         items: [
           {
             label: "Get started",
@@ -32,6 +33,42 @@ const navigation = [
             ],
           },
         ],
+      },
+    ],
+  },
+];
+
+const localizedNavigation = [
+  {
+    label: "Inicio",
+    items: [{ label: "Inicio", link: "/es/" }],
+  },
+  {
+    label: "Bases de datos",
+    items: [
+      {
+        label: "Primeros pasos",
+        items: [
+          {
+            label: "ClickHouse Cloud",
+            items: [
+              { label: "Resumen de Cloud", link: "/es/get-started/cloud" },
+            ],
+          },
+          {
+            label: "Autogestionado",
+            items: [
+              {
+                label: "Resumen autogestionado",
+                link: "/es/get-started/self-managed",
+              },
+            ],
+          },
+        ],
+      },
+      {
+        label: "Guías",
+        items: [{ label: "Resumen de guías", link: "/es/guides" }],
       },
     ],
   },
@@ -67,6 +104,15 @@ test("sidebar rails are scoped to the active Database menu entry", async () => {
         [expected],
       );
     }
+
+    const localizedRail = buildRailFromConfig(
+      localizedNavigation,
+      "/docs/es/get-started/cloud",
+    );
+    assert.deepEqual(
+      localizedRail.map((item: { label: string }) => item.label),
+      ["ClickHouse Cloud", "Autogestionado"],
+    );
 
     assert.equal(sectionsFromConfig(navigation, "/docs/")[0].href, "/docs");
   } finally {
