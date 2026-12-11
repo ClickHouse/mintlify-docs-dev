@@ -8,6 +8,7 @@ import path from "node:path";
 const root = process.cwd();
 const list = JSON.parse(fs.readFileSync(path.join(root, "src/compat/interactive-components.json"), "utf8")).components as string[];
 const outRoot = path.join(root, "src/generated/compat-wrappers");
+const PACKAGE_INKEEP_COMPONENTS = new Set(["GlobalSearch", "SectionSearch"]);
 fs.rmSync(outRoot, { recursive: true, force: true });
 
 // English components live in snippets/components; each translated tree has
@@ -23,6 +24,10 @@ const variants: Array<{ locale: string | null; snippetsRel: string; outDir: stri
 
 let count = 0;
 for (const v of variants) for (const name of list) {
+  // These components contain no translated copy beyond defaults that the MDX
+  // call sites already override. Route every locale through the maintained
+  // package-based implementation instead of generated legacy script loaders.
+  if (v.locale !== null && PACKAGE_INKEEP_COMPONENTS.has(name)) continue;
   const nestedSource = path.join(root, v.snippetsRel, name, `${name}.jsx`);
   const flatSource = path.join(root, v.snippetsRel, `${name}.jsx`);
   const source = fs.existsSync(nestedSource) ? nestedSource : flatSource;
@@ -37,6 +42,7 @@ for (const v of variants) for (const name of list) {
   const sourceRel = path.relative(path.join(root, "src", "generated", "compat-wrappers", v.locale ?? ""), source).replaceAll(path.sep, "/");
   const rel = `${sourceRel.startsWith(".") ? sourceRel : `./${sourceRel}`}?clickhouse-react-island`;
   const clientModule = `./${name}.client`;
+  const clientDirective = PACKAGE_INKEEP_COMPONENTS.has(name) ? 'client:load' : 'client:visible';
   count++;
   // The browser-facing island must not use the original `/snippets/**`
   // specifier. That public specifier is intentionally redirected back to the
@@ -56,7 +62,7 @@ import Inner from "${clientModule}";
 const props = Astro.props;
 ---
 
-<Inner client:visible {...props}><slot /></Inner>
+<Inner ${clientDirective} {...props}><slot /></Inner>
 `,
   );
   fs.writeFileSync(

@@ -30,9 +30,9 @@
   // the *.mintlify.site source includes a /docs prefix.
   var INKEEP_PREVIEW_URL_RE = /^https?:\/\/private-7c7dfe99\.mintlify\.(?:app|site)\/(?:docs(?:\/|(?=[?#]|$)))?/;
 
-  // First-party copy emitted by prepare-public.ts from the exact npm package.
-  // Keep the version and integrity hash in sync when upgrading the dependency.
-  var INKEEP_SCRIPT_URL = '/docs/vendor/inkeep/0.5.119/cxkit-mintlify.js';
+  // Legacy Mintlify fallback. Astro uses the bundled @inkeep/cxkit-react
+  // integration instead; keep this exact version and SRI hash in sync.
+  var INKEEP_SCRIPT_URL = 'https://cdn.jsdelivr.net/npm/@inkeep/cxkit-mintlify@0.5.119/dist/index.js';
   var INKEEP_SCRIPT_INTEGRITY = 'sha384-OKNhfMZ+h0gW6FG70qh63B4y84W9fnZj2w7OfxSvMJF38jlZOgah0YnAXZ499OnJ';
 
   // ── Search tabs ──────────────────────────────────────────────────────────
@@ -131,6 +131,7 @@
     script.id = 'inkeep-cxkit-script';
     script.src = url;
     script.integrity = INKEEP_SCRIPT_INTEGRITY;
+    script.crossOrigin = 'anonymous';
     script.type = 'text/javascript';
     script.onload = callback;
     document.head.appendChild(script);
