@@ -4,12 +4,35 @@ import { createServer } from "vite";
 
 const navigation = [
   {
-    label: "Database",
+    label: "Home",
+    items: [{ label: "Home", link: "/" }],
+  },
+  {
+    label: "Databases",
     items: [
-      { label: "Get started", items: [{ label: "Start overview", link: "/get-started" }] },
-      { label: "Guides", items: [{ label: "Guides overview", link: "/guides" }] },
-      { label: "Concepts", items: [{ label: "Concepts overview", link: "/concepts" }] },
-      { label: "Reference", items: [{ label: "Reference home", link: "/reference/home" }] },
+      {
+        label: "ClickHouse",
+        items: [
+          {
+            label: "Get started",
+            items: [{ label: "Start overview", link: "/get-started" }],
+          },
+          {
+            label: "Guides",
+            items: [{ label: "Guides overview", link: "/guides" }],
+          },
+          {
+            label: "Concepts",
+            items: [{ label: "Concepts overview", link: "/concepts" }],
+          },
+          {
+            label: "Reference",
+            items: [
+              { label: "Reference home", link: "/reference/home" },
+            ],
+          },
+        ],
+      },
     ],
   },
 ];
@@ -23,9 +46,8 @@ test("sidebar rails are scoped to the active Database menu entry", async () => {
   });
 
   try {
-    const { buildRailFromConfig } = await server.ssrLoadModule(
-      "/src/lib/sidebar-lazy.ts",
-    );
+    const { buildRailFromConfig, sectionsFromConfig } =
+      await server.ssrLoadModule("/src/lib/sidebar-lazy.ts");
 
     for (const [path, expected] of [
       ["/get-started", "Start overview"],
@@ -36,9 +58,17 @@ test("sidebar rails are scoped to the active Database menu entry", async () => {
       const withoutBase = buildRailFromConfig(navigation, path);
       const withBase = buildRailFromConfig(navigation, `/docs${path}`);
 
-      assert.deepEqual(withoutBase.map((item: { label: string }) => item.label), [expected]);
-      assert.deepEqual(withBase.map((item: { label: string }) => item.label), [expected]);
+      assert.deepEqual(
+        withoutBase.map((item: { label: string }) => item.label),
+        [expected],
+      );
+      assert.deepEqual(
+        withBase.map((item: { label: string }) => item.label),
+        [expected],
+      );
     }
+
+    assert.equal(sectionsFromConfig(navigation, "/docs/")[0].href, "/docs");
   } finally {
     await server.close();
   }

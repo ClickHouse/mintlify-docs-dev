@@ -136,24 +136,25 @@ function navigationIndex(items: ConfigItem[]): NavigationIndex {
       for (const link of internalLinks([topGroup]))
         setLocation(link, topLocation);
 
-      // Products is the third authored tab. Use its stable position because
-      // GT translates the visible tab label in locale navigation trees.
-      if (tabIndex !== 2) return;
-      const productGroups = topGroup.items.filter(
+      // Databases and Products both use presentational menu sections above
+      // the entries that own a sidebar rail. Use their stable positions
+      // because GT translates the visible tab and section labels.
+      if (tabIndex !== 1 && tabIndex !== 2) return;
+      const sectionGroups = topGroup.items.filter(
         (item): item is ConfigGroup => "items" in item,
       );
-      const productKeys = siblingKeys(
-        productGroups.map((group) => group.label),
+      const sectionKeys = siblingKeys(
+        sectionGroups.map((group) => group.label),
       );
-      productGroups.forEach((productGroup, productIndex) => {
-        const productLocation = {
+      sectionGroups.forEach((sectionGroup, sectionIndex) => {
+        const sectionLocation = {
           tabIndex,
-          railItems: productGroup.items,
-          railPath: [topKeys[topIndex], productKeys[productIndex]],
+          railItems: sectionGroup.items,
+          railPath: [topKeys[topIndex], sectionKeys[sectionIndex]],
           railDepth: 2,
         };
-        for (const link of internalLinks([productGroup]))
-          setLocation(link, productLocation);
+        for (const link of internalLinks([sectionGroup]))
+          setLocation(link, sectionLocation);
       });
     });
   });
@@ -356,7 +357,7 @@ export function sectionsFromConfig(
   const activeTab = index.locations.get(target)?.tabIndex ?? -1;
   return index.tabs.map((tab, tabIndex) => ({
     label: tab.label,
-    href: withBase(index.firstLinks[tabIndex]),
+    href: normPath(withBase(index.firstLinks[tabIndex])),
     isActive: tabIndex === activeTab,
   }));
 }
