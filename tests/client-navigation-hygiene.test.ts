@@ -10,26 +10,20 @@ test("ClientRouter navigation keeps the legacy anchor clearance and persistent c
   const layout = read("src/layouts/BaseLayout.astro");
   assert.match(layout, /<ClientRouter\s*\/>/);
   assert.match(layout, /window\.__nbShellNavigationBound/);
-  assert.match(layout, /event\.navigationType === "traverse"/);
-  assert.match(layout, /historyScrollByEntry\.set\(currentHistoryIndex/);
-  assert.match(layout, /historyScrollByEntry\.get\(targetHistoryIndex\)/);
-  assert.doesNotMatch(layout, /historyScrollByEntry\.(?:set|get)\(event\.(?:from|to)\.href/);
-  assert.match(
-    layout,
-    /astro:after-swap[\s\S]*historyScrollDeadline = performance\.now\(\) \+ HISTORY_SCROLL_TIMEOUT_MS/,
-  );
-  assert.doesNotMatch(
-    layout,
-    /astro:before-preparation[\s\S]*historyScrollDeadline = performance\.now\(\)[\s\S]*astro:before-swap/,
-  );
-  assert.match(layout, /window\.addEventListener\("wheel", cancelPendingHistoryScroll/);
-  assert.match(layout, /window\.addEventListener\("touchstart", cancelPendingHistoryScroll/);
-  assert.match(layout, /HISTORY_SCROLL_KEYS\.has\(event\.key\)\) cancelPendingHistoryScroll\(event\)/);
-  assert.match(layout, /event && \(!event\.isTrusted \|\| !historyScrollCanCancel\)/);
-  assert.match(layout, /astro:after-swap[\s\S]*historyScrollCanCancel = pendingHistoryScroll !== undefined/);
-  assert.doesNotMatch(layout, /astro:before-preparation[\s\S]*historyScrollCanCancel = true[\s\S]*astro:before-swap/);
+  assert.doesNotMatch(layout, /window\.scrollTo/);
+  assert.doesNotMatch(layout, /historyScroll/);
   assert.match(layout, /astro:after-swap/);
-  assert.match(layout, /astro:page-load/);
+  assert.match(layout, /<footer id="ch-custom-footer" transition:persist="clickhouse-footer"><\/footer>/);
+  const footer = read("_site/customizations/custom-footer.js");
+  assert.match(footer, /data-ch-custom-footer-ready/);
+  const sidebar = read("src/components/ui/sidebar/sidebar.client.ts");
+  assert.match(sidebar, /if \(persist && storedScroll !== undefined\)[\s\S]*scrollHost\.scrollTop = storedScroll/);
+  assert.match(sidebar, /astro:after-swap[\s\S]*host\.scrollTop = pendingSidebarScroll/);
+  assert.doesNotMatch(sidebar, /handleLandingPageClick/);
+  assert.match(
+    read("src/components/ui/sidebar/sidebar-scroll.ts"),
+    /if \(storedScroll !== undefined\) host\.scrollTop = storedScroll;[\s\S]*link\.top < viewport\.top/,
+  );
   assert.match(read("src/styles/prose.css"), /scroll-margin-top:\s*180px/);
   assert.match(
     read("src/components/HomepageNavbarCta.astro"),

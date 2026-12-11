@@ -109,69 +109,11 @@ const llmsUrl = Astro.site
           targetDocument.documentElement.dataset.inputModality = inputModality;
         };
 
-        // ClientRouter restores history scroll immediately after swapping the
-        // document. Late-mounted page chrome (notably the shared footer) can
-        // still increase the document height after that point, causing the
-        // browser to clamp a saved position near the bottom. Keep a second
-        // per-entry copy keyed by Astro's history index and reapply traversal
-        // positions once the swapped page has settled. Push navigations and
-        // fragments remain under ClientRouter/browser control.
-        const historyScrollByEntry = new Map();
-        const HISTORY_SCROLL_RETRY_MS = 50;
-        const HISTORY_SCROLL_SETTLE_MS = 2_000;
-        const HISTORY_SCROLL_TIMEOUT_MS = 10_000;
-        const HISTORY_SCROLL_KEYS = new Set([
-          " ",
-          "ArrowDown",
-          "ArrowLeft",
-          "ArrowRight",
-          "ArrowUp",
-          "End",
-          "Home",
-          "PageDown",
-          "PageUp",
-        ]);
-        let currentHistoryIndex = history.state?.index;
-        let pendingHistoryScroll;
-        let historyScrollTimer = 0;
-        let historyScrollDeadline = 0;
-        let historyScrollHeight = 0;
-        let historyScrollStableSince = 0;
-        let historyScrollCanCancel = false;
-
-        const cancelPendingHistoryScroll = (event) => {
-          if (event && (!event.isTrusted || !historyScrollCanCancel)) return;
-          pendingHistoryScroll = undefined;
-          historyScrollCanCancel = false;
-          clearTimeout(historyScrollTimer);
-        };
-
-        const applyPendingHistoryScroll = () => {
-          if (!pendingHistoryScroll) return;
-          const { left, top } = pendingHistoryScroll;
-          clearTimeout(historyScrollTimer);
-          const now = performance.now();
-          const scrollHeight = document.documentElement.scrollHeight;
-          if (scrollHeight !== historyScrollHeight) {
-            historyScrollHeight = scrollHeight;
-            historyScrollStableSince = now;
-          }
-          window.scrollTo({ left, top, behavior: "instant" });
-          const reachedTarget = Math.abs(scrollX - left) <= 1 && Math.abs(scrollY - top) <= 1;
-          const layoutSettled = reachedTarget && now - historyScrollStableSince >= HISTORY_SCROLL_SETTLE_MS;
-          if (layoutSettled || now >= historyScrollDeadline) {
-            cancelPendingHistoryScroll();
-            return;
-          }
-          historyScrollTimer = window.setTimeout(applyPendingHistoryScroll, HISTORY_SCROLL_RETRY_MS);
-        };
-
         applyTheme();
         applyInputModality();
         document.addEventListener(
           "pointerdown",
-          (event) => {
-            cancelPendingHistoryScroll(event);
+          () => {
             inputModality = "pointer";
             applyInputModality();
           },
@@ -180,27 +122,12 @@ const llmsUrl = Astro.site
         document.addEventListener(
           "keydown",
           (event) => {
-            if (HISTORY_SCROLL_KEYS.has(event.key)) cancelPendingHistoryScroll(event);
             if (event.metaKey || event.ctrlKey || event.altKey) return;
             inputModality = "keyboard";
             applyInputModality();
           },
           true,
         );
-        window.addEventListener("wheel", cancelPendingHistoryScroll, { capture: true, passive: true });
-        window.addEventListener("touchstart", cancelPendingHistoryScroll, { capture: true, passive: true });
-        document.addEventListener("astro:before-preparation", (event) => {
-          cancelPendingHistoryScroll();
-          const targetHistoryIndex = history.state?.index;
-          currentHistoryIndex ??= targetHistoryIndex;
-          if (currentHistoryIndex !== undefined) {
-            historyScrollByEntry.set(currentHistoryIndex, { left: scrollX, top: scrollY });
-          }
-          pendingHistoryScroll = event.navigationType === "traverse" && targetHistoryIndex !== undefined
-            ? historyScrollByEntry.get(targetHistoryIndex)
-            : undefined;
-          if (event.navigationType === "traverse") currentHistoryIndex = targetHistoryIndex;
-        });
         // ClientRouter replaces every <html> attribute with the attributes from
         // the incoming server document. Stamp the saved theme onto that
         // detached document before the swap so no frame renders with the light
@@ -210,16 +137,9 @@ const llmsUrl = Astro.site
           applyInputModality(event.newDocument);
         });
         document.addEventListener("astro:after-swap", () => {
-          currentHistoryIndex = history.state?.index ?? currentHistoryIndex;
           applyTheme();
           applyInputModality();
-          historyScrollDeadline = performance.now() + HISTORY_SCROLL_TIMEOUT_MS;
-          historyScrollHeight = 0;
-          historyScrollStableSince = performance.now();
-          historyScrollCanCancel = pendingHistoryScroll !== undefined;
-          applyPendingHistoryScroll();
         });
-        document.addEventListener("astro:page-load", applyPendingHistoryScroll);
         media.addEventListener("change", () => {
           if (readPref() === "system") applyTheme();
         });
@@ -256,6 +176,7 @@ const llmsUrl = Astro.site
     {markdownUrl && !isHiddenVersion && <AgentDirective markdownUrl={markdownUrl} llmsUrl={llmsUrl} />}
     <div id="content-container">
       <slot />
+      <footer id="ch-custom-footer" transition:persist="clickhouse-footer"></footer>
     </div>
     <script>
       // Reuse the same footer source that is deployed on the Mintlify site.

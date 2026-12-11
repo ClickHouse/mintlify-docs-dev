@@ -3,12 +3,18 @@ import test from "node:test";
 import { revealActiveSidebarLink } from "../src/components/ui/sidebar/sidebar-scroll.ts";
 
 function fixture(top: number, height = 32, viewportHeight = 400) {
+  const initialScrollTop = 200;
   const host = {
-    scrollTop: 200,
+    scrollTop: initialScrollTop,
     clientHeight: viewportHeight,
     getBoundingClientRect: () => ({ top: 100, bottom: 100 + viewportHeight }),
   };
-  const active = { getBoundingClientRect: () => ({ top, bottom: top + height, height }) };
+  const active = {
+    getBoundingClientRect: () => {
+      const currentTop = top - (host.scrollTop - initialScrollTop);
+      return { top: currentTop, bottom: currentTop + height, height };
+    },
+  };
   const root = {
     closest: () => host,
     querySelector: () => active,
@@ -46,6 +52,12 @@ test("a matching tree restores its saved offset before checking visibility", () 
   const { host, root } = fixture(250);
   revealActiveSidebarLink(root, 120);
   assert.equal(host.scrollTop, 120);
+});
+
+test("a matching tree still reveals an active destination outside the saved viewport", () => {
+  const { host, root } = fixture(900);
+  revealActiveSidebarLink(root, 120);
+  assert.equal(host.scrollTop, 816);
 });
 
 test("pages without an active sidebar item do not change scroll", () => {
