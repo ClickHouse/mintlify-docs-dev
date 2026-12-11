@@ -235,9 +235,19 @@ function initPersistence(root: HTMLElement): (() => void) | null {
     } catch {}
   }
 
+  let saveFrame = 0;
+  function scheduleSave() {
+    if (saveFrame) return;
+    saveFrame = requestAnimationFrame(() => {
+      saveFrame = 0;
+      save();
+    });
+  }
+
   // Observe the whole tree so disclosures inserted by lazy navigation
-  // fragments are persisted too.
-  const observer = new MutationObserver(save);
+  // fragments are persisted too. A restored or lazy-loaded branch can update
+  // many disclosure attributes together, so persist at most once per frame.
+  const observer = new MutationObserver(scheduleSave);
   observer.observe(root, {
     subtree: true,
     attributes: true,
@@ -250,10 +260,8 @@ function initPersistence(root: HTMLElement): (() => void) | null {
   document.addEventListener("visibilitychange", handleVisibility);
   window.addEventListener("pagehide", save);
 
-  let raf = 0;
   function handleScroll() {
-    cancelAnimationFrame(raf);
-    raf = requestAnimationFrame(save);
+    scheduleSave();
   }
   scrollHost.addEventListener("scroll", handleScroll);
 
@@ -267,7 +275,7 @@ function initPersistence(root: HTMLElement): (() => void) | null {
     document.removeEventListener("visibilitychange", handleVisibility);
     window.removeEventListener("pagehide", save);
     scrollHost.removeEventListener("scroll", handleScroll);
-    cancelAnimationFrame(raf);
+    cancelAnimationFrame(saveFrame);
   };
 }
 

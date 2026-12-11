@@ -5,7 +5,15 @@ mount("[data-dialog]", (root) => {
   const dialog = root;
 
   const sync = () => (dialog.open ? lockScroll() : unlockScroll());
-  const observer = new MutationObserver(sync);
+  let syncFrame = 0;
+  const scheduleSync = () => {
+    if (syncFrame) return;
+    syncFrame = requestAnimationFrame(() => {
+      syncFrame = 0;
+      sync();
+    });
+  };
+  const observer = new MutationObserver(scheduleSync);
   observer.observe(dialog, { attributes: true, attributeFilter: ["open"] });
 
   const onClose = () => unlockScroll();
@@ -17,6 +25,7 @@ mount("[data-dialog]", (root) => {
 
   return () => {
     observer.disconnect();
+    cancelAnimationFrame(syncFrame);
     dialog.removeEventListener("close", onClose);
     dialog.removeEventListener("click", onBackdrop);
     // A swap while open never fires `close`; balance the scroll lock.

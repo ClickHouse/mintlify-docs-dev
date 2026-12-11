@@ -61,6 +61,15 @@ const llmsUrl = Astro.site
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <script is:inline>
       (() => {
+        // Inline scripts in a swapped document execute again. Keep one stable
+        // set of document-level listeners and one history-position map for the
+        // lifetime of the ClientRouter session.
+        if (window.__nbShellNavigationBound) {
+          window.__nbApplyTheme?.();
+          return;
+        }
+        window.__nbShellNavigationBound = true;
+
         const KEY = "ui-mode";
         const media = window.matchMedia("(prefers-color-scheme: dark)");
         let inputModality = "keyboard";
@@ -100,6 +109,31 @@ const llmsUrl = Astro.site
           targetDocument.documentElement.dataset.inputModality = inputModality;
         };
 
+        // ClientRouter restores history scroll immediately after swapping the
+        // document. Late-mounted page chrome (notably the shared footer) can
+        // still increase the document height after that point, causing the
+        // browser to clamp a saved position near the bottom. Remember the
+        // position for each visited URL and reapply traversal positions once
+        // the swapped page has settled. Push navigations and fragments remain
+        // under ClientRouter/browser control.
+        const historyScroll = new Map();
+        let pendingHistoryScroll;
+        let historyScrollFrame = 0;
+
+        const applyPendingHistoryScroll = () => {
+          if (!pendingHistoryScroll) return;
+          const { left, top } = pendingHistoryScroll;
+          window.scrollTo({ left, top, behavior: "instant" });
+          cancelAnimationFrame(historyScrollFrame);
+          historyScrollFrame = requestAnimationFrame(() => {
+            window.scrollTo({ left, top, behavior: "instant" });
+            historyScrollFrame = requestAnimationFrame(() => {
+              window.scrollTo({ left, top, behavior: "instant" });
+              pendingHistoryScroll = undefined;
+            });
+          });
+        };
+
         applyTheme();
         applyInputModality();
         document.addEventListener(
@@ -119,6 +153,13 @@ const llmsUrl = Astro.site
           },
           true,
         );
+        document.addEventListener("astro:before-preparation", (event) => {
+          historyScroll.set(event.from.href, { left: scrollX, top: scrollY });
+          pendingHistoryScroll = event.navigationType === "traverse"
+            ? historyScroll.get(event.to.href)
+            : undefined;
+          cancelAnimationFrame(historyScrollFrame);
+        });
         // ClientRouter replaces every <html> attribute with the attributes from
         // the incoming server document. Stamp the saved theme onto that
         // detached document before the swap so no frame renders with the light
@@ -130,7 +171,9 @@ const llmsUrl = Astro.site
         document.addEventListener("astro:after-swap", () => {
           applyTheme();
           applyInputModality();
+          applyPendingHistoryScroll();
         });
+        document.addEventListener("astro:page-load", applyPendingHistoryScroll);
         media.addEventListener("change", () => {
           if (readPref() === "system") applyTheme();
         });

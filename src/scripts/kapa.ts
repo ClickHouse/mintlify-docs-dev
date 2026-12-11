@@ -24,6 +24,7 @@ const OPENERS = "[data-kapa-trigger], #home-assistant-entry, [data-docs-ai-entry
 
 let bodyObserver: MutationObserver | undefined;
 let themeObserver: MutationObserver | undefined;
+let bodyObserverFrame: number | undefined;
 
 function cookie(name: string): string | undefined {
   const prefix = `${name}=`;
@@ -88,10 +89,18 @@ function preserveWidgetContainer(): void {
   if (runtime && container && container.parentElement !== runtime) runtime.append(container);
 }
 
+function schedulePreserveWidgetContainer(): void {
+  if (bodyObserverFrame !== undefined) return;
+  bodyObserverFrame = requestAnimationFrame(() => {
+    bodyObserverFrame = undefined;
+    preserveWidgetContainer();
+  });
+}
+
 function watchWidgetContainer(): void {
   if (bodyObserver) return;
   preserveWidgetContainer();
-  bodyObserver = new MutationObserver(preserveWidgetContainer);
+  bodyObserver = new MutationObserver(schedulePreserveWidgetContainer);
   bodyObserver.observe(document.body, { childList: true });
 }
 
