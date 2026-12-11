@@ -22,3 +22,10 @@ test("leaves unmatched backticks as text", () => {
     { kind: "text", value: "Avoid `OPTIMIZE FINAL" },
   ]);
 });
+
+test("continues parsing after an unmatched delimiter run", () => {
+  assert.deepEqual(parseInlineCode("Use ``unterminated and `valid`"), [
+    { kind: "text", value: "Use ``unterminated and " },
+    { kind: "code", value: "valid" },
+  ]);
+});

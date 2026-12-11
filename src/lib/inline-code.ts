@@ -3,6 +3,22 @@ export type InlineCodePart = {
   value: string;
 };
 
+function findClosingDelimiter(value: string, start: number, delimiterLength: number): number {
+  let searchFrom = start;
+
+  while (searchFrom < value.length) {
+    const candidate = value.indexOf("`", searchFrom);
+    if (candidate === -1) return -1;
+
+    let candidateLength = 1;
+    while (value[candidate + candidateLength] === "`") candidateLength += 1;
+    if (candidateLength === delimiterLength) return candidate;
+    searchFrom = candidate + candidateLength;
+  }
+
+  return -1;
+}
+
 /**
  * Split Markdown-style code spans without turning the rest of the string into
  * HTML. Frontmatter titles are rendered outside the MDX body, so Astro would
@@ -10,30 +26,24 @@ export type InlineCodePart = {
  */
 export function parseInlineCode(value: string): InlineCodePart[] {
   const parts: InlineCodePart[] = [];
-  let cursor = 0;
+  let textStart = 0;
+  let searchFrom = 0;
 
-  while (cursor < value.length) {
-    const opener = value.indexOf("`", cursor);
+  while (searchFrom < value.length) {
+    const opener = value.indexOf("`", searchFrom);
     if (opener === -1) break;
 
     let delimiterLength = 1;
     while (value[opener + delimiterLength] === "`") delimiterLength += 1;
 
-    let closer = opener + delimiterLength;
-    while (closer < value.length) {
-      closer = value.indexOf("`", closer);
-      if (closer === -1) break;
-
-      let candidateLength = 1;
-      while (value[closer + candidateLength] === "`") candidateLength += 1;
-      if (candidateLength === delimiterLength) break;
-      closer += candidateLength;
+    const closer = findClosingDelimiter(value, opener + delimiterLength, delimiterLength);
+    if (closer === -1) {
+      searchFrom = opener + delimiterLength;
+      continue;
     }
 
-    if (closer === -1) break;
-
-    if (opener > cursor) {
-      parts.push({ kind: "text", value: value.slice(cursor, opener) });
+    if (opener > textStart) {
+      parts.push({ kind: "text", value: value.slice(textStart, opener) });
     }
 
     let code = value
@@ -43,11 +53,12 @@ export function parseInlineCode(value: string): InlineCodePart[] {
       code = code.slice(1, -1);
     }
     parts.push({ kind: "code", value: code });
-    cursor = closer + delimiterLength;
+    textStart = closer + delimiterLength;
+    searchFrom = textStart;
   }
 
-  if (cursor < value.length) {
-    parts.push({ kind: "text", value: value.slice(cursor) });
+  if (textStart < value.length) {
+    parts.push({ kind: "text", value: value.slice(textStart) });
   }
 
   return parts.length > 0 ? parts : [{ kind: "text", value }];
